@@ -1,0 +1,14 @@
+
+======================================================
+  Holyrics Kinetic Lyrics — Servidor Iniciado!
+======================================================
+  Painel do Operador : http://localhost:3456/control
+  Tela de Projeção   : http://localhost:3456/stage
+  OBS Transparente   : http://localhost:3456/stage?bg=transparent
+  Documentação / Guia: http://localhost:3456/docs
+------------------------------------------------------
+  Endereços na Rede Local (para OBS em outro PC / Tablet):
+  • [Wi-Fi] http://192.168.1.6:3456/stage?bg=transparent
+======================================================
+  Pressione Ctrl+C para encerrar.
+
