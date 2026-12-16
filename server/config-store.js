@@ -29,6 +29,8 @@ export {
   VALID_IMAGE_FIT_MODES
 };
 
+export const VALID_SCREEN_MODES = Object.freeze(['fullscreen', 'windowed']);
+
 export const DEFAULT_CONFIG = Object.freeze({
   port: 3456,
   holyrics: Object.freeze({
@@ -76,6 +78,20 @@ export const DEFAULT_CONFIG = Object.freeze({
   security: Object.freeze({
     lanPinEnabled: false,
     lanPinHash: ''
+  }),
+  screens: Object.freeze({
+    stage: Object.freeze({
+      displayId: '',
+      displayName: '',
+      mode: 'fullscreen',
+      autoOpen: false
+    }),
+    retorno: Object.freeze({
+      displayId: '',
+      displayName: '',
+      mode: 'fullscreen',
+      autoOpen: false
+    })
   })
 });
 
@@ -173,12 +189,28 @@ function sanitizeQuickAlerts(rawList, fallbackList) {
   return out;
 }
 
+function sanitizeScreenOutput(raw, fallback) {
+  const base = fallback || { displayId: '', displayName: '', mode: 'fullscreen', autoOpen: false };
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const displayId = typeof src.displayId === 'string'
+    ? src.displayId.trim().slice(0, 128)
+    : (base.displayId || '');
+  const displayName = typeof src.displayName === 'string'
+    ? src.displayName.trim().slice(0, 160)
+    : (displayId === '' && src.displayId === '' ? '' : (base.displayName || ''));
+  const mode = VALID_SCREEN_MODES.includes(src.mode) ? src.mode : (base.mode || 'fullscreen');
+  const autoOpen = typeof src.autoOpen === 'boolean' ? src.autoOpen : Boolean(base.autoOpen);
+  return { displayId, displayName, mode, autoOpen };
+}
+
 function sanitizeConfig(raw, base = DEFAULT_CONFIG) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const hSrc = src.holyrics && typeof src.holyrics === 'object' ? src.holyrics : {};
   const dSrc = src.display && typeof src.display === 'object' ? src.display : {};
   const secSrc = src.security && typeof src.security === 'object' ? src.security : {};
   const baseSec = base.security || DEFAULT_CONFIG.security;
+  const screensSrc = src.screens && typeof src.screens === 'object' ? src.screens : {};
+  const baseScreens = base.screens || DEFAULT_CONFIG.screens;
 
   let token = base.holyrics.token;
   if (hSrc.clearToken === true) {
@@ -259,6 +291,10 @@ function sanitizeConfig(raw, base = DEFAULT_CONFIG) {
       lanPinHash: typeof secSrc.lanPinHash === 'string'
         ? secSrc.lanPinHash.trim().slice(0, 128)
         : (baseSec.lanPinHash || '')
+    },
+    screens: {
+      stage: sanitizeScreenOutput(screensSrc.stage, baseScreens.stage),
+      retorno: sanitizeScreenOutput(screensSrc.retorno, baseScreens.retorno)
     }
   };
 }

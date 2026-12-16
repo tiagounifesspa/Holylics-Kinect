@@ -7,6 +7,7 @@
 import { postJson, uploadBinaryWithProgress } from './api.js';
 import { showToast, openConfirmDialog } from './confirm-modal.js';
 import { createQrSvgElement } from '/shared/qr-svg.js';
+import { openConfiguredScreen, identifyDisplaysNow } from './displays.js';
 
 let liveRenderSig = '';
 let setlistSig = '';
@@ -450,7 +451,10 @@ export function openCommandPalette() {
     { label: 'Ativar / Sair de Standby Logo (F9)', hint: 'Ação', run: () => postJson('/api/quick/standby', {}).then(r => r.state && onStateUpdateFn?.(r.state)) },
     { label: 'Limpar Apenas Letras (F10)', hint: 'Ação', run: () => postJson('/api/quick/clear-text', {}).then(r => r.state && onStateUpdateFn?.(r.state)) },
     { label: 'Reproduzir Transição do Slide Atual', hint: 'Ação', run: () => postJson('/api/stage/replay', {}).then(r => r.state && onStateUpdateFn?.(r.state)) },
-    { label: 'Abrir Retorno de Palco (/retorno)', hint: 'Tela', run: () => window.open('/retorno', '_blank', 'noopener') },
+    { label: 'Abrir Tela de Projeção (/stage)', hint: 'Tela', run: () => openConfiguredScreen('stage') },
+    { label: 'Abrir Retorno de Palco (/retorno)', hint: 'Tela', run: () => openConfiguredScreen('retorno') },
+    { label: 'Identificar Telas (1, 2, 3)', hint: 'Vídeo', run: () => identifyDisplaysNow() },
+    { label: 'Ir para Telas & Fontes de Vídeo', hint: 'Aba', run: () => setTabFn?.('displays') },
     { label: 'Ir para Temas', hint: 'Aba', run: () => setTabFn?.('profiles') },
     { label: 'Ir para Fundos e Vídeos', hint: 'Aba', run: () => setTabFn?.('backgrounds') },
     { label: 'Ir para Integração Holyrics', hint: 'Aba', run: () => setTabFn?.('integration') },

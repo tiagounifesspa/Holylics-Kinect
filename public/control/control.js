@@ -25,6 +25,11 @@ import {
   performRedo,
   openCommandPalette
 } from './js/live-extras.js';
+import {
+  initDisplaysModule,
+  renderDisplaysUi,
+  refreshDisplays
+} from './js/displays.js';
 
 // Sequência inspirada diretamente no exemplo1.mp4 para demonstração imediata
 const SIMULATOR_SLIDES = [
@@ -52,7 +57,7 @@ const SIMULATOR_SLIDES = [
   }
 ];
 
-const TAB_KEYS = ['live', 'profiles', 'backgrounds', 'typography', 'transitions', 'integration', 'docs'];
+const TAB_KEYS = ['live', 'profiles', 'backgrounds', 'typography', 'transitions', 'displays', 'integration', 'docs'];
 
 const el = {
   studioShell: document.getElementById('studio-shell'),
@@ -373,6 +378,9 @@ function setActiveTab(tabName) {
   if (target === 'docs' && el.docsFrame && !el.docsFrame.dataset.loaded) {
     el.docsFrame.src = '/docs?embed=1';
     el.docsFrame.dataset.loaded = '1';
+  }
+  if (target === 'displays') {
+    refreshDisplays({ force: true, silent: true });
   }
 }
 
@@ -1551,6 +1559,7 @@ function renderState(state) {
   renderUrlSummary(urls);
   renderConnectionHero(state);
   renderLiveExtras(state);
+  renderDisplaysUi(state);
   pushStateToPreviewIframe(state, { forceRemount: false });
 
   // Hydrate Holyrics form once
@@ -2936,6 +2945,10 @@ initLiveExtras({
   applyConfigPatch,
   onStateUpdate: (st) => renderState(st),
   setActiveTab
+});
+initDisplaysModule({
+  applyConfigPatch,
+  onStateUpdate: (st) => renderState(st)
 });
 
 // Check LAN PIN status on initial load

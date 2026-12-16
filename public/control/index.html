@@ -78,14 +78,18 @@
         </summary>
         <div class="screens-popover" role="menu">
           <div class="popover-group-label">ABRIR TELAS</div>
-          <a href="/stage" target="_blank" rel="noopener" class="popover-item btn-stage-cta" role="menuitem">
+          <button id="btn-topbar-open-stage" type="button" class="popover-item btn-stage-cta" role="menuitem">
             <strong>Telão Principal</strong>
-            <span>Projeção em tela cheia (/stage)</span>
-          </a>
-          <a href="/retorno" target="_blank" rel="noopener" class="popover-item" role="menuitem">
+            <span id="topbar-stage-sub">Projeção em tela cheia (/stage)</span>
+          </button>
+          <button id="btn-topbar-open-retorno" type="button" class="popover-item" role="menuitem">
             <strong>Retorno de Palco</strong>
-            <span>Tela preta com letra branca, avisos e cronômetro (/retorno)</span>
-          </a>
+            <span id="topbar-retorno-sub">Tela preta com letra branca, avisos e cronômetro (/retorno)</span>
+          </button>
+          <button id="btn-topbar-config-displays" type="button" class="popover-item" role="menuitem" data-jump-tab="displays">
+            <strong>Configurar Fontes de Vídeo...</strong>
+            <span>Escolher monitor de Projeção e Retorno (estilo Holyrics)</span>
+          </button>
           <div class="popover-divider"></div>
           <div class="popover-group-label">COPIAR PARA OBS / VMIX</div>
           <button id="btn-copy-obs-local" class="popover-item" type="button" role="menuitem">
@@ -163,6 +167,15 @@
         </button>
 
         <div class="nav-group-label" style="margin-top:0.55rem;">SISTEMA</div>
+        <button type="button" class="nav-item" data-tab="displays" role="tab" aria-selected="false"
+          title="Identificar fontes de vídeo e escolher monitores para /stage e /retorno">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 17v4" />
+          </svg>
+          <span class="nav-text">Telas &amp; Vídeo</span>
+          <span id="nav-displays-badge" class="nav-badge">1</span>
+        </button>
         <button type="button" class="nav-item" data-tab="integration" role="tab" aria-selected="false">
           <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z" />
@@ -279,7 +292,13 @@
                   <h3 class="clean-card-title">Exibição no Palco</h3>
                   <p class="muted small-text">Fundo totalmente preto com letra branca. Defina abaixo se avisos e cronômetro devem aparecer.</p>
                 </div>
-                <a href="/retorno" target="_blank" rel="noopener" class="btn btn-xs btn-primary">Abrir Tela de Retorno</a>
+                <div class="retorno-head-actions">
+                  <button id="btn-retorno-config-display" type="button" class="btn btn-xs btn-secondary" data-jump-tab="displays"
+                    title="Escolher em qual monitor a tela de retorno será aberta">
+                    <span id="retorno-display-chip">Fonte: Aba do Navegador</span>
+                  </button>
+                  <button id="btn-retorno-open-configured" type="button" class="btn btn-xs btn-primary">Abrir Tela de Retorno</button>
+                </div>
               </div>
 
               <div class="retorno-options-row">
@@ -762,6 +781,135 @@
           </div>
 
           <div id="transition-grid" class="transition-cards"></div>
+        </section>
+
+        <!-- PANEL 4B: FONTES DE VÍDEO & MONITORES (ESTILO HOLYRICS) -->
+        <section class="dock-panel dock-panel-full" data-panel="displays" role="tabpanel">
+          <div class="panel-head displays-panel-head">
+            <div>
+              <h2>Fontes de Vídeo &amp; Monitores</h2>
+              <p class="muted">Identifique as saídas de vídeo conectadas ao computador e defina em qual tela abrir a
+                <strong>Projeção (<code>/stage</code>)</strong> e o <strong>Retorno (<code>/retorno</code>)</strong>, igual ao Holyrics.</p>
+            </div>
+            <div class="displays-head-actions">
+              <button id="btn-identify-displays" type="button" class="btn btn-primary"
+                title="Exibe o número de cada monitor diretamente nas telas conectadas por 4 segundos">
+                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M12 7v6M10 9l2-2 2 2M8 21h8M12 17v4" />
+                </svg>
+                Identificar Telas
+              </button>
+              <button id="btn-refresh-displays" type="button" class="btn btn-secondary">
+                Atualizar Fontes
+              </button>
+              <button id="btn-open-all-screens" type="button" class="btn btn-secondary">
+                Abrir Telas
+              </button>
+              <button id="btn-close-all-screens" type="button" class="btn btn-ghost" hidden>
+                Fechar Telas
+              </button>
+            </div>
+          </div>
+
+          <article class="studio-card displays-map-card">
+            <div class="desk-card-head">
+              <div>
+                <div class="hero-eyebrow">SAÍDAS DE VÍDEO DISPONÍVEIS</div>
+                <h3 class="clean-card-title">Mapa de Monitores</h3>
+              </div>
+              <span id="displays-detected-summary" class="displays-summary-pill">Detectando fontes de vídeo...</span>
+            </div>
+
+            <div id="displays-map-stage" class="displays-map-stage" aria-label="Mapa visual das fontes de vídeo conectadas"></div>
+            <div id="displays-alerts" class="displays-alerts" hidden></div>
+          </article>
+
+          <div class="clean-two-col displays-outputs-grid">
+            <article class="studio-card clean-card display-output-card is-stage-card">
+              <div class="desk-card-head">
+                <div>
+                  <div class="hero-eyebrow">SAÍDA DE PROJEÇÃO (/stage)</div>
+                  <h3 class="clean-card-title">Tela de Projeção</h3>
+                </div>
+                <span id="screen-status-stage" class="screen-status-pill">FECHADA</span>
+              </div>
+
+              <div class="display-output-fields">
+                <div class="field">
+                  <label for="select-display-stage">Fonte de Vídeo</label>
+                  <select id="select-display-stage">
+                    <option value="">Aba do Navegador (padrão)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="select-mode-stage">Modo de Exibição</label>
+                  <select id="select-mode-stage">
+                    <option value="fullscreen">Tela Cheia (Sem bordas — padrão Holyrics)</option>
+                    <option value="windowed">Janela (Modo App sem barra)</option>
+                  </select>
+                </div>
+
+                <label class="checkbox-label">
+                  <input id="check-autoopen-stage" type="checkbox" />
+                  Abrir Projeção automaticamente ao iniciar o servidor
+                </label>
+              </div>
+
+              <div class="display-output-actions">
+                <button id="btn-open-stage-screen" type="button" class="btn btn-primary">
+                  Abrir Projeção (/stage)
+                </button>
+                <button id="btn-close-stage-screen" type="button" class="btn btn-secondary" hidden>
+                  Fechar Tela
+                </button>
+                <a href="/stage" target="_blank" rel="noopener" class="btn btn-xs btn-ghost">Abrir em Aba</a>
+              </div>
+            </article>
+
+            <article class="studio-card clean-card display-output-card is-retorno-card">
+              <div class="desk-card-head">
+                <div>
+                  <div class="hero-eyebrow">SAÍDA DE PALCO (/retorno)</div>
+                  <h3 class="clean-card-title">Tela de Retorno</h3>
+                </div>
+                <span id="screen-status-retorno" class="screen-status-pill">FECHADA</span>
+              </div>
+
+              <div class="display-output-fields">
+                <div class="field">
+                  <label for="select-display-retorno">Fonte de Vídeo</label>
+                  <select id="select-display-retorno">
+                    <option value="">Aba do Navegador (padrão)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="select-mode-retorno">Modo de Exibição</label>
+                  <select id="select-mode-retorno">
+                    <option value="fullscreen">Tela Cheia (Sem bordas — padrão Holyrics)</option>
+                    <option value="windowed">Janela (Modo App sem barra)</option>
+                  </select>
+                </div>
+
+                <label class="checkbox-label">
+                  <input id="check-autoopen-retorno" type="checkbox" />
+                  Abrir Retorno automaticamente ao iniciar o servidor
+                </label>
+              </div>
+
+              <div class="display-output-actions">
+                <button id="btn-open-retorno-screen" type="button" class="btn btn-primary">
+                  Abrir Retorno (/retorno)
+                </button>
+                <button id="btn-close-retorno-screen" type="button" class="btn btn-secondary" hidden>
+                  Fechar Tela
+                </button>
+                <a href="/retorno" target="_blank" rel="noopener" class="btn btn-xs btn-ghost">Abrir em Aba</a>
+              </div>
+            </article>
+          </div>
         </section>
 
         <!-- PANEL 5: INTEGRAÇÃO HOLYRICS (SIMPLIFICADA — PLUGIN HOLYRICS HTML) -->

@@ -32,7 +32,7 @@ Ele foi projetado para o ambiente real de culto: roda **100% offline** com 11 fa
 
 ---
 
-## ✨ Principais Recursos
+## Principais Recursos
 
 ### Tipografia Cinética & Identidade Visual
 - **20 Layouts / Presets** (18 cinéticos + *Editorial Limpo* + *Automático Inteligente*), incluindo *Brush Impacto*, *Tech Eclipse*, *Faixa Vermelha Rasgada*, *Editorial Misto*, *Pôster Gigante*, *Adoração Clássica*, *Moldura Neon*, *Marca-Texto*, *Cinema Widescreen*, *Duotone Editorial*, *Vidro Translúcido*, *Esmeralda Editorial*, *Foco Adoração*, *Órbita Dourada* e *Holofote de Glória*.
@@ -52,7 +52,7 @@ Ele foi projetado para o ambiente real de culto: roda **100% offline** com 11 fa
 
 ---
 
-## 🚀 Início Rápido
+## Início Rápido
 
 ### Pré-requisitos
 - **[Node.js](https://nodejs.org/) v20.0.0 ou superior**
@@ -81,7 +81,7 @@ $env:PORT='3457'; npm start
 
 ---
 
-## 🖥️ Telas e URLs Disponíveis
+## Telas e URLs Disponíveis
 
 | Rota | Finalidade | Dica de Uso |
 | :--- | :--- | :--- |
@@ -95,7 +95,7 @@ $env:PORT='3457'; npm start
 
 ---
 
-## 🔌 Integração com o Holyrics
+## Integração com o Holyrics
 
 ### Método Recomendado — Plugin Holyrics (2 passos)
 Não requer Token de API nem scripts manuais:
@@ -111,7 +111,7 @@ Na pasta `holyrics-scripts/` há scripts compatíveis com a engine Nashorn (ECMA
 
 ---
 
-## 🎥 Usando no OBS Studio / vMix
+## Usando no OBS Studio / vMix
 
 1. No OBS, adicione uma fonte **Navegador (Browser Source)**.
 2. Copie a URL diretamente no menu **Telas & OBS ▾** do `/control`:
@@ -129,7 +129,7 @@ New-NetFirewallRule -DisplayName "Holyrics Kinetic Lyrics" -Direction Inbound -P
 
 ---
 
-## 🎤 Retorno de Palco
+## Retorno de Palco
 
 A rota `/retorno` foi desenhada para máxima legibilidade a distância em TVs, monitores de palco, tablets ou celulares:
 
@@ -141,7 +141,7 @@ A rota `/retorno` foi desenhada para máxima legibilidade a distância em TVs, m
 
 ---
 
-## 🏷️ Tags Opcionais nas Letras e Mídias Locais
+## Tags Opcionais nas Letras e Mídias Locais
 
 Nenhuma música precisa ser editada para funcionar. Opcionalmente, você pode coreografar um slide específico no Holyrics:
 
@@ -161,7 +161,7 @@ Nenhuma música precisa ser editada para funcionar. Opcionalmente, você pode co
 
 ---
 
-## ⌨️ Atalhos e Automação (Stream Deck / Companion)
+## Atalhos e Automação (Stream Deck / Companion)
 
 ### Atalhos no Painel (`/control`) e Telas (`/stage`, `/retorno`)
 
@@ -186,7 +186,7 @@ POST /api/quick/theme/:id     # Ativa um Tema pelo ID (ex.: adoracao, animada, o
 
 ---
 
-## 🏗️ Arquitetura do Projeto
+## Arquitetura do Projeto
 
 ```mermaid
 flowchart LR
@@ -226,7 +226,7 @@ npm test
 
 ---
 
-## 🤝 Contribuindo
+## Contribuindo
 
 Contribuições são muito bem-vindas!
 

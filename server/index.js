@@ -8,6 +8,7 @@ import { createConfigStore, getLanAddresses } from './config-store.js';
 import { createStateManager } from './state-manager.js';
 import { createHolyricsClient, fetchBibleTextFromHtmlView } from './holyrics-client.js';
 import { isBibleItemType } from './style-engine.js';
+import { createDisplayManager } from './display-manager.js';
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#e5192d" stroke-width="4"/><text x="32" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="#ffffff">HK</text></svg>`;
 
@@ -447,7 +448,9 @@ export function createServerApp({
   startupScriptPath = path.join(DEFAULT_ROOT, 'holyrics-scripts', 'holyrics-kinetic-startup.js'),
   controlScriptPath = path.join(DEFAULT_ROOT, 'holyrics-scripts', 'holyrics-kinetic-control.js'),
   fetchImpl = fetch,
-  startPoller = true
+  startPoller = true,
+  autoOpenScreens = false,
+  displayManagerOptions = {}
 } = {}) {
   const configStore = createConfigStore(configPath);
   configStore.load();
@@ -469,6 +472,16 @@ export function createServerApp({
   let cachedBgItems = null;
   let cachedBgAt = 0;
   const BG_CACHE_TTL_MS = 10000;
+
+  const displayManager = createDisplayManager({
+    getPort: () => activePort,
+    getConfig: () => configStore.get(),
+    profileBaseDir: path.join(path.dirname(configPath), 'logs', 'screen-profiles'),
+    onStateChange: () => {
+      broadcastSse('status', buildFullStatePayload());
+    },
+    ...displayManagerOptions
+  });
 
   function invalidateBackgroundCache() {
     cachedBgItems = null;
@@ -516,6 +529,7 @@ export function createServerApp({
       backgrounds: backgroundItems.map(item => item.file),
       backgroundItems,
       clientsSummary: getClientsSummary(),
+      screensStatus: displayManager.getOpenWindowsSnapshot(),
       urls: {
         local: `http://localhost:${activePort}`,
         lan: getLanAddresses(activePort)
@@ -614,6 +628,17 @@ export function createServerApp({
         'Cache-Control': 'no-store'
       });
       res.end(JSON.stringify(backup, null, 2));
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/displays') {
+      const refresh = urlObj.searchParams.get('refresh') === '1';
+      const data = await displayManager.listDisplays({ refresh });
+      sendJson(res, 200, {
+        ok: true,
+        ...data,
+        screens: configStore.getPublic().screens
+      });
       return;
     }
 
@@ -954,6 +979,76 @@ export function createServerApp({
         const state = buildFullStatePayload();
         broadcastSse('config', state);
         sendJson(res, 200, { ok: true, state });
+        return;
+      }
+
+      if (pathname === '/api/displays/identify') {
+        const result = await displayManager.identifyDisplays();
+        sendJson(res, result.ok ? 200 : 400, {
+          ...result,
+          state: buildFullStatePayload()
+        });
+        return;
+      }
+
+      if (pathname === '/api/screens/open') {
+        const role = typeof body.role === 'string' ? body.role.trim().toLowerCase() : '';
+        if (role === 'both') {
+          const stageRes = await displayManager.openScreen('stage');
+          const retornoRes = await displayManager.openScreen('retorno');
+          sendJson(res, 200, {
+            ok: Boolean(stageRes.ok || retornoRes.ok),
+            results: { stage: stageRes, retorno: retornoRes },
+            openWindows: displayManager.getOpenWindowsSnapshot(),
+            state: buildFullStatePayload()
+          });
+          return;
+        }
+        if (role !== 'stage' && role !== 'retorno') {
+          sendJson(res, 400, { ok: false, error: 'Informe role como "stage", "retorno" ou "both".' });
+          return;
+        }
+        if (body.save === true && (body.displayId !== undefined || body.mode !== undefined)) {
+          const patchRole = {};
+          if (body.displayId !== undefined) patchRole.displayId = String(body.displayId || '').trim();
+          if (body.displayName !== undefined) patchRole.displayName = String(body.displayName || '').trim();
+          if (body.mode !== undefined) patchRole.mode = body.mode;
+          configStore.update({ screens: { [role]: patchRole } });
+          stateManager.onConfigChanged();
+        }
+        const result = await displayManager.openScreen(role, {
+          displayId: body.displayId,
+          mode: body.mode
+        });
+        sendJson(res, result.ok ? 200 : 400, {
+          ...result,
+          state: buildFullStatePayload()
+        });
+        return;
+      }
+
+      if (pathname === '/api/screens/close') {
+        const role = typeof body.role === 'string' ? body.role.trim().toLowerCase() : '';
+        if (role === 'both') {
+          const stageRes = await displayManager.closeScreen('stage');
+          const retornoRes = await displayManager.closeScreen('retorno');
+          sendJson(res, 200, {
+            ok: true,
+            results: { stage: stageRes, retorno: retornoRes },
+            openWindows: displayManager.getOpenWindowsSnapshot(),
+            state: buildFullStatePayload()
+          });
+          return;
+        }
+        if (role !== 'stage' && role !== 'retorno') {
+          sendJson(res, 400, { ok: false, error: 'Informe role como "stage", "retorno" ou "both".' });
+          return;
+        }
+        const result = await displayManager.closeScreen(role);
+        sendJson(res, result.ok ? 200 : 400, {
+          ...result,
+          state: buildFullStatePayload()
+        });
         return;
       }
 
@@ -1384,11 +1479,22 @@ export function createServerApp({
       holyricsClient.start();
     }
 
+    if (autoOpenScreens) {
+      const cfgScreens = configStore.get().screens || {};
+      if (cfgScreens.stage?.autoOpen && cfgScreens.stage?.displayId) {
+        displayManager.openScreen('stage').catch(() => {});
+      }
+      if (cfgScreens.retorno?.autoOpen && cfgScreens.retorno?.displayId) {
+        displayManager.openScreen('retorno').catch(() => {});
+      }
+    }
+
     return { port: activePort };
   }
 
   async function stop() {
     holyricsClient.stop();
+    displayManager.stop();
     if (heartbeatTimer) {
       clearInterval(heartbeatTimer);
       heartbeatTimer = null;
@@ -1404,12 +1510,12 @@ export function createServerApp({
     await new Promise((resolve) => server.close(() => resolve()));
   }
 
-  return { start, stop, server, configStore, stateManager, holyricsClient };
+  return { start, stop, server, configStore, stateManager, holyricsClient, displayManager };
 }
 
 const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (isDirectRun) {
-  const app = createServerApp();
+  const app = createServerApp({ autoOpenScreens: true });
   app.start().then(({ port }) => {
     const lan = getLanAddresses(port);
     console.log('');
