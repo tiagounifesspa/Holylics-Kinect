@@ -1,7 +1,9 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { BUILTIN_BACKGROUND_CATALOG } from '../public/shared/catalog.js';
 import { createConfigStore, getLanAddresses } from './config-store.js';
 import { createStateManager } from './state-manager.js';
 import { createHolyricsClient, fetchBibleTextFromHtmlView } from './holyrics-client.js';
@@ -13,9 +15,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
 
-const MAX_BODY_BYTES = 64 * 1024;
+const MAX_BODY_BYTES = 256 * 1024;
+const MAX_WEBHOOK_BODY_BYTES = 64 * 1024;
 const MAX_UPLOAD_BYTES = 1024 * 1024 * 1024;
 const MAX_THUMB_BYTES = 1024 * 1024;
+const MAX_LOGO_BYTES = 10 * 1024 * 1024;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -36,35 +40,88 @@ const MIME_TYPES = {
 };
 
 const MEDIA_EXTENSIONS = new Set(['.mp4', '.webm', '.jpg', '.jpeg', '.png', '.webp']);
+const LOGO_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg']);
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm']);
 
-const BUILTIN_BACKGROUND_CATALOG = Object.freeze({
-  'eclipse-fogo.mp4': {
-    label: 'Eclipse Solar & Chamas',
-    category: 'Loop Embutido • Impacto',
-    isLight: false
-  },
-  'aurora-adoracao.mp4': {
-    label: 'Aurora Adoração',
-    category: 'Loop Embutido • Adoração',
-    isLight: false
-  },
-  'particulas-ouro.mp4': {
-    label: 'Partículas de Glória',
-    category: 'Loop Embutido • Dourado',
-    isLight: false
-  },
-  'ondas-neon.mp4': {
-    label: 'Ondas Cinéticas Neon',
-    category: 'Loop Embutido • Jovens',
-    isLight: false
-  },
-  'papel-grunge-loop.mp4': {
-    label: 'Papel Grunge Claro',
-    category: 'Loop Embutido • Editorial Claro',
-    isLight: true
+function hashPin(pin) {
+  return crypto.createHash('sha256').update(`hkl-pin-v1:${String(pin || '').trim()}`).digest('hex');
+}
+
+function isLoopbackRequest(req) {
+  const remote = String(req.socket?.remoteAddress || '');
+  return remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+}
+
+function parseCookies(req) {
+  const raw = String(req.headers.cookie || '');
+  const map = {};
+  if (!raw) return map;
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    try {
+      map[k] = decodeURIComponent(v);
+    } catch {
+      map[k] = v;
+    }
   }
-});
+  return map;
+}
+
+function validateFileMagicBytes(filePath, ext) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    const head = Buffer.alloc(16);
+    const read = fs.readSync(fd, head, 0, 16, 0);
+    if (read < 4) return false;
+    if (ext === '.mp4') {
+      // ISO Base Media File Format: box size + 'ftyp' (bytes 4..7) or 'moov'/'mdat'/'wide'/'free'
+      if (read >= 8) {
+        const box = head.subarray(4, 8).toString('ascii');
+        return box === 'ftyp' || box === 'moov' || box === 'mdat' || box === 'wide' || box === 'free';
+      }
+      return false;
+    }
+    if (ext === '.webm') {
+      return head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3;
+    }
+    if (ext === '.jpg' || ext === '.jpeg') {
+      return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+    }
+    if (ext === '.png') {
+      return read >= 8
+        && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47
+        && head[4] === 0x0d && head[5] === 0x0a && head[6] === 0x1a && head[7] === 0x0a;
+    }
+    if (ext === '.webp') {
+      return read >= 12
+        && head.subarray(0, 4).toString('ascii') === 'RIFF'
+        && head.subarray(8, 12).toString('ascii') === 'WEBP';
+    }
+    return false;
+  } catch {
+    return false;
+  } finally {
+    if (fd !== undefined) {
+      try { fs.closeSync(fd); } catch { /* ignore */ }
+    }
+  }
+}
+
+function validateBufferMagicBytes(buf, ext) {
+  if (!Buffer.isBuffer(buf) || buf.length < 4) return false;
+  if (ext === '.jpg' || ext === '.jpeg') return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (ext === '.png') return buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  if (ext === '.webp') return buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+  if (ext === '.svg') {
+    const text = buf.toString('utf8').trim();
+    return text.includes('<svg') && !/<script\b/i.test(text);
+  }
+  return false;
+}
 
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
@@ -76,7 +133,7 @@ function sendJson(res, statusCode, payload) {
   res.end(body);
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
@@ -84,7 +141,7 @@ function readJsonBody(req) {
 
     req.on('data', (chunk) => {
       total += chunk.length;
-      if (total > MAX_BODY_BYTES) {
+      if (total > maxBytes) {
         tooLarge = true;
         return;
       }
@@ -93,7 +150,7 @@ function readJsonBody(req) {
 
     req.on('end', () => {
       if (tooLarge) {
-        const err = new Error('Payload excede o limite de 64KB');
+        const err = new Error(`Payload excede o limite de ${Math.round(maxBytes / 1024)}KB`);
         err.statusCode = 413;
         reject(err);
         return;
@@ -330,6 +387,8 @@ function serveStaticFile(req, res, publicDir, requestPath) {
     normalizedRel = 'control/index.html';
   } else if (normalizedRel === 'docs' || normalizedRel === 'docs/') {
     normalizedRel = 'docs/index.html';
+  } else if (normalizedRel === 'retorno' || normalizedRel === 'retorno/') {
+    normalizedRel = 'retorno/index.html';
   }
 
   const rootResolved = path.resolve(publicDir);
@@ -404,18 +463,59 @@ export function createServerApp({
     fetchImpl
   });
 
-  const sseClients = new Set();
+  const sseClients = new Map();
   let activePort = configStore.get().port;
   let heartbeatTimer = null;
+  let cachedBgItems = null;
+  let cachedBgAt = 0;
+  const BG_CACHE_TTL_MS = 10000;
+
+  function invalidateBackgroundCache() {
+    cachedBgItems = null;
+    cachedBgAt = 0;
+  }
+
+  function getCachedBackgroundItems(force = false) {
+    const nowTs = Date.now();
+    if (!force && cachedBgItems && (nowTs - cachedBgAt) < BG_CACHE_TTL_MS) {
+      return cachedBgItems;
+    }
+    cachedBgItems = listBackgroundItems(publicDir);
+    cachedBgAt = nowTs;
+    return cachedBgItems;
+  }
+
+  function getClientsSummary() {
+    const summary = { stage: 0, obs: 0, confidence: 0, control: 0, mobile: 0, total: 0 };
+    for (const meta of sseClients.values()) {
+      summary.total += 1;
+      const role = meta?.role || 'stage';
+      if (role in summary) summary[role] += 1;
+      else summary.stage += 1;
+    }
+    return summary;
+  }
+
+  function checkLanAuth(req) {
+    const sec = configStore.get().security || {};
+    if (!sec.lanPinEnabled || !sec.lanPinHash) return true;
+    if (isLoopbackRequest(req)) return true;
+    const headerPin = typeof req.headers['x-kinetic-pin'] === 'string' ? req.headers['x-kinetic-pin'].trim() : '';
+    if (headerPin && hashPin(headerPin) === sec.lanPinHash) return true;
+    const cookies = parseCookies(req);
+    if (cookies.hkl_pin && cookies.hkl_pin === sec.lanPinHash) return true;
+    return false;
+  }
 
   function buildFullStatePayload() {
     const snap = stateManager.getSnapshot();
-    const backgroundItems = listBackgroundItems(publicDir);
+    const backgroundItems = getCachedBackgroundItems();
     return {
       ...snap,
       config: configStore.getPublic(),
       backgrounds: backgroundItems.map(item => item.file),
       backgroundItems,
+      clientsSummary: getClientsSummary(),
       urls: {
         local: `http://localhost:${activePort}`,
         lan: getLanAddresses(activePort)
@@ -425,7 +525,7 @@ export function createServerApp({
 
   function broadcastSse(eventName, payload) {
     const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
-    for (const clientRes of sseClients) {
+    for (const clientRes of sseClients.keys()) {
       try {
         clientRes.write(frame);
       } catch {
@@ -452,8 +552,8 @@ export function createServerApp({
     if (method === 'OPTIONS') {
       res.writeHead(204, {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-File-Name'
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, X-File-Name, X-Kinetic-Pin'
       });
       res.end();
       return;
@@ -497,10 +597,33 @@ export function createServerApp({
     }
 
     if (method === 'GET' && pathname === '/api/backgrounds') {
-      const backgroundItems = listBackgroundItems(publicDir);
+      const forceRefresh = urlObj.searchParams.get('refresh') === '1';
+      const backgroundItems = getCachedBackgroundItems(forceRefresh);
       sendJson(res, 200, {
         backgrounds: backgroundItems.map(item => item.file),
         backgroundItems
+      });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/config/export') {
+      const backup = configStore.exportBackup();
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': `attachment; filename="holyrics-kinetic-backup-${new Date().toISOString().slice(0, 10)}.json"`,
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify(backup, null, 2));
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/auth/status') {
+      const sec = configStore.get().security || {};
+      sendJson(res, 200, {
+        ok: true,
+        lanPinEnabled: Boolean(sec.lanPinEnabled && sec.lanPinHash),
+        isLocal: isLoopbackRequest(req),
+        authorized: checkLanAuth(req)
       });
       return;
     }
@@ -551,17 +674,179 @@ export function createServerApp({
     }
 
     if (method === 'GET' && pathname === '/api/events') {
+      const rawRole = (urlObj.searchParams.get('role') || 'stage').trim().toLowerCase();
+      const role = ['stage', 'obs', 'confidence', 'control', 'mobile'].includes(rawRole) ? rawRole : 'stage';
       res.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': '*'
       });
-      res.write(`event: state\ndata: ${JSON.stringify(buildFullStatePayload())}\n\n`);
-      sseClients.add(res);
+      sseClients.set(res, { role, connectedAt: Date.now() });
+      const initialState = buildFullStatePayload();
+      res.write(`event: state\ndata: ${JSON.stringify(initialState)}\n\n`);
+      broadcastSse('status', initialState);
       req.on('close', () => {
-        sseClients.delete(res);
+        if (sseClients.delete(res)) {
+          broadcastSse('status', buildFullStatePayload());
+        }
       });
+      return;
+    }
+
+    // Quick routes for Bitfocus Companion / Elgato Stream Deck (supports GET and POST)
+    if ((method === 'GET' || method === 'POST') && pathname.startsWith('/api/quick/')) {
+      if (!checkLanAuth(req)) {
+        sendJson(res, 401, { ok: false, code: 'PIN_REQUIRED', error: 'PIN de operador obrigatório para acesso pela rede.' });
+        return;
+      }
+      const action = pathname.slice('/api/quick/'.length);
+      if (action === 'blackout') {
+        stateManager.setProjectionMode(stateManager.getSnapshot().projectionMode === 'blackout' ? 'live' : 'blackout');
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+      if (action === 'clear-text') {
+        stateManager.setProjectionMode(stateManager.getSnapshot().projectionMode === 'clear-text' ? 'live' : 'clear-text');
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+      if (action === 'standby') {
+        stateManager.setProjectionMode(stateManager.getSnapshot().projectionMode === 'standby-logo' ? 'live' : 'standby-logo');
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+      if (action === 'live') {
+        stateManager.setProjectionMode('live');
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+      if (action === 'replay') {
+        const resReplay = stateManager.replayCurrentSlide();
+        sendJson(res, 200, { ok: true, replayed: resReplay.replayed, state: buildFullStatePayload() });
+        return;
+      }
+      if (action === 'timer/toggle') {
+        stateManager.updateStageTimer({ action: 'toggle' });
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+      if (action.startsWith('theme/')) {
+        const themeId = decodeURIComponent(action.slice('theme/'.length));
+        configStore.setActiveProfile(themeId === 'manual' ? '' : themeId);
+        stateManager.clearLiveOverrides();
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+      sendJson(res, 404, { ok: false, error: 'Ação rápida não encontrada' });
+      return;
+    }
+
+    // Auth PIN login endpoint (always accessible to authenticate)
+    if (method === 'POST' && pathname === '/api/auth/pin') {
+      let body;
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        return;
+      }
+      const sec = configStore.get().security || {};
+      if (!sec.lanPinEnabled || !sec.lanPinHash) {
+        sendJson(res, 200, { ok: true, authorized: true });
+        return;
+      }
+      const candidateHash = hashPin(body.pin || '');
+      if (candidateHash !== sec.lanPinHash) {
+        sendJson(res, 401, { ok: false, authorized: false, error: 'PIN incorreto.' });
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Set-Cookie': `hkl_pin=${encodeURIComponent(candidateHash)}; Path=/; HttpOnly; SameSite=Lax`,
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify({ ok: true, authorized: true }));
+      return;
+    }
+
+    // Enforce optional LAN PIN on mutating API endpoints
+    if ((method === 'POST' || method === 'DELETE') && pathname.startsWith('/api/') && !checkLanAuth(req)) {
+      req.resume();
+      sendJson(res, 401, { ok: false, code: 'PIN_REQUIRED', error: 'PIN de operador obrigatório para alterar configurações pela rede.' });
+      return;
+    }
+
+    if (method === 'DELETE' && pathname.startsWith('/api/backgrounds/')) {
+      let safeFile = '';
+      try {
+        safeFile = path.basename(decodeURIComponent(pathname.slice('/api/backgrounds/'.length)));
+      } catch {
+        safeFile = '';
+      }
+      if (!safeFile || !MEDIA_EXTENSIONS.has(path.extname(safeFile).toLowerCase())) {
+        sendJson(res, 400, { ok: false, error: 'Arquivo de mídia inválido.' });
+        return;
+      }
+      if (safeFile in BUILTIN_BACKGROUND_CATALOG) {
+        sendJson(res, 400, { ok: false, error: 'Vídeos embutidos nativos não podem ser removidos.' });
+        return;
+      }
+      const bgDir = path.join(publicDir, 'backgrounds');
+      const targetPath = path.join(bgDir, safeFile);
+      if (!fs.existsSync(targetPath)) {
+        sendJson(res, 404, { ok: false, error: 'Arquivo não encontrado.' });
+        return;
+      }
+      try {
+        fs.rmSync(targetPath, { force: true });
+        const thumbPath = path.join(bgDir, 'thumbs', `${path.basename(safeFile, path.extname(safeFile))}.jpg`);
+        if (fs.existsSync(thumbPath)) fs.rmSync(thumbPath, { force: true });
+        invalidateBackgroundCache();
+        const cfg = configStore.get();
+        if (cfg.display.customMedia === safeFile) {
+          const remaining = getCachedBackgroundItems(true);
+          configStore.update({ display: { customMedia: remaining[0]?.file || '' } });
+          stateManager.onConfigChanged();
+        }
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, deleted: safeFile, state });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, error: err?.message || 'Erro ao excluir mídia.' });
+      }
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/api/logo/upload') {
+      const rawName = urlObj.searchParams.get('filename') || req.headers['x-file-name'] || 'church-logo.png';
+      let decoded = '';
+      try { decoded = decodeURIComponent(String(rawName)).trim(); } catch { decoded = String(rawName).trim(); }
+      const ext = path.extname(path.basename(decoded.replace(/\\/g, '/'))).toLowerCase();
+      if (!LOGO_EXTENSIONS.has(ext)) {
+        req.resume();
+        sendJson(res, 400, { ok: false, error: 'Formato de logo não suportado. Use PNG, JPG, WebP ou SVG.' });
+        return;
+      }
+      try {
+        const buf = await readBinaryBody(req, MAX_LOGO_BYTES);
+        if (!validateBufferMagicBytes(buf, ext)) {
+          sendJson(res, 400, { ok: false, error: 'Conteúdo da imagem de logo inválido.' });
+          return;
+        }
+        const bgDir = path.join(publicDir, 'backgrounds', 'brand');
+        fs.mkdirSync(bgDir, { recursive: true });
+        const fileName = `church-logo-${Date.now()}${ext}`;
+        fs.writeFileSync(path.join(bgDir, fileName), buf);
+        const logoUrl = `/backgrounds/brand/${encodeURIComponent(fileName)}`;
+        configStore.update({ display: { standbyLogoUrl: logoUrl } });
+        stateManager.onConfigChanged();
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, logoUrl, state });
+      } catch (err) {
+        sendJson(res, err.statusCode || 500, { ok: false, error: err?.message || 'Erro ao salvar logo.' });
+      }
       return;
     }
 
@@ -585,9 +870,15 @@ export function createServerApp({
           sendJson(res, 400, { ok: false, error: 'Arquivo vazio.' });
           return;
         }
+        if (!validateFileMagicBytes(tmpPath, parsedName.ext)) {
+          fs.rmSync(tmpPath, { force: true });
+          sendJson(res, 400, { ok: false, error: 'Assinatura de arquivo inválida para o formato selecionado.' });
+          return;
+        }
         const finalFile = resolveUniqueMediaFile(bgDir, parsedName.base, parsedName.ext);
         const finalPath = path.join(bgDir, finalFile);
         fs.renameSync(tmpPath, finalPath);
+        invalidateBackgroundCache();
 
         const state = buildFullStatePayload();
         const item = state.backgroundItems.find(i => i.file === finalFile) || null;
@@ -628,6 +919,7 @@ export function createServerApp({
         const baseName = path.basename(safeFile, path.extname(safeFile));
         const thumbFile = `${baseName}.jpg`;
         fs.writeFileSync(path.join(thumbsDir, thumbFile), buf);
+        invalidateBackgroundCache();
 
         const state = buildFullStatePayload();
         broadcastSse('config', state);
@@ -641,7 +933,8 @@ export function createServerApp({
     if (method === 'POST' && pathname.startsWith('/api/')) {
       let body;
       try {
-        body = await readJsonBody(req);
+        const limit = pathname === '/api/webhook/slide' ? MAX_WEBHOOK_BODY_BYTES : MAX_BODY_BYTES;
+        body = await readJsonBody(req, limit);
       } catch (err) {
         sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
         return;
@@ -651,6 +944,148 @@ export function createServerApp({
         configStore.update(body);
         stateManager.onConfigChanged(body);
         sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+
+      if (pathname === '/api/config/import') {
+        const backupData = body.backup && typeof body.backup === 'object' ? body.backup : body;
+        configStore.importBackup(backupData);
+        stateManager.clearLiveOverrides();
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, state });
+        return;
+      }
+
+      if (pathname === '/api/stage/replay') {
+        const resReplay = stateManager.replayCurrentSlide();
+        sendJson(res, 200, { ok: true, replayed: resReplay.replayed, state: buildFullStatePayload() });
+        return;
+      }
+
+      if (pathname === '/api/projection-mode') {
+        const mode = typeof body.mode === 'string' ? body.mode.trim() : 'live';
+        stateManager.setProjectionMode(mode);
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+
+      if (pathname === '/api/stage/message') {
+        stateManager.setStageMessage(typeof body.text === 'string' ? body.text : '', Boolean(body.urgent));
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+
+      if (pathname === '/api/stage/timer') {
+        stateManager.updateStageTimer(body);
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+
+      if (pathname === '/api/standby/countdown') {
+        stateManager.updateStandbyCountdown(body);
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+
+      if (pathname === '/api/stage/qr') {
+        stateManager.setQrOverlay(body);
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+
+      if (pathname === '/api/logo/delete') {
+        configStore.update({ display: { standbyLogoUrl: '' } });
+        stateManager.onConfigChanged();
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, state });
+        return;
+      }
+
+      if (pathname === '/api/backgrounds/rename') {
+        const oldFile = path.basename(String(body.file || '').trim());
+        const newLabel = String(body.newName || '').trim();
+        if (!oldFile || oldFile in BUILTIN_BACKGROUND_CATALOG) {
+          sendJson(res, 400, { ok: false, error: 'Apenas mídias locais adicionadas podem ser renomeadas.' });
+          return;
+        }
+        const ext = path.extname(oldFile).toLowerCase();
+        const parsed = sanitizeMediaFilename(`${newLabel}${ext}`);
+        if (!parsed) {
+          sendJson(res, 400, { ok: false, error: 'Novo nome inválido.' });
+          return;
+        }
+        const bgDir = path.join(publicDir, 'backgrounds');
+        const oldPath = path.join(bgDir, oldFile);
+        if (!fs.existsSync(oldPath)) {
+          sendJson(res, 404, { ok: false, error: 'Arquivo não encontrado.' });
+          return;
+        }
+        const finalFile = resolveUniqueMediaFile(bgDir, parsed.base, ext);
+        fs.renameSync(oldPath, path.join(bgDir, finalFile));
+        const oldThumb = path.join(bgDir, 'thumbs', `${path.basename(oldFile, ext)}.jpg`);
+        if (fs.existsSync(oldThumb)) {
+          fs.renameSync(oldThumb, path.join(bgDir, 'thumbs', `${path.basename(finalFile, ext)}.jpg`));
+        }
+        const cfg = configStore.get();
+        const updatedProfiles = (cfg.profiles || []).map((p) => ({
+          ...p,
+          backgrounds: (p.backgrounds || []).map((b) => (b === `custom-media:${oldFile}` ? `custom-media:${finalFile}` : b))
+        }));
+        const patch = { profiles: updatedProfiles };
+        if (cfg.display.customMedia === oldFile) {
+          patch.display = { customMedia: finalFile };
+        }
+        configStore.update(patch);
+        invalidateBackgroundCache();
+        stateManager.onConfigChanged();
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, file: finalFile, state });
+        return;
+      }
+
+      if (pathname === '/api/setlist') {
+        const items = Array.isArray(body.setlist) ? body.setlist : [];
+        configStore.update({ setlist: items });
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, state });
+        return;
+      }
+
+      if (pathname === '/api/quick-alerts') {
+        const items = Array.isArray(body.quickAlerts) ? body.quickAlerts : [];
+        configStore.update({ quickAlerts: items });
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, state });
+        return;
+      }
+
+      if (pathname === '/api/security/pin') {
+        const enabled = Boolean(body.enabled);
+        const rawPin = typeof body.pin === 'string' ? body.pin.trim() : '';
+        if (enabled) {
+          const existingHash = configStore.get().security?.lanPinHash || '';
+          const nextHash = rawPin.length >= 4 ? hashPin(rawPin) : existingHash;
+          if (!nextHash) {
+            sendJson(res, 400, { ok: false, error: 'Informe um PIN de pelo menos 4 caracteres para ativar a proteção na LAN.' });
+            return;
+          }
+          configStore.update({ security: { lanPinEnabled: true, lanPinHash: nextHash } });
+        } else {
+          configStore.update({
+            security: {
+              lanPinEnabled: false,
+              lanPinHash: body.clearPin ? '' : (configStore.get().security?.lanPinHash || '')
+            }
+          });
+        }
+        const state = buildFullStatePayload();
+        broadcastSse('config', state);
+        sendJson(res, 200, { ok: true, state });
         return;
       }
 
@@ -850,12 +1285,20 @@ export function createServerApp({
           }
         }
 
+        if (typeof body.projectionMode === 'string' && body.projectionMode.trim()) {
+          stateManager.setProjectionMode(body.projectionMode.trim());
+          sendJson(res, 200, { ok: true, changed: true, state: buildFullStatePayload() });
+          return;
+        }
+
         const changed = stateManager.applyIncomingSlide({
           text: slideText,
           title: slideTitle,
           slideNumber: body.slideNumber ?? body.slide_number ?? 0,
           totalSlides: body.totalSlides ?? body.total_slides ?? 0,
           slideDescription: body.slideDescription ?? body.slide_description ?? '',
+          nextSlideText: body.nextSlideText ?? body.next_slide_text ?? '',
+          nextSlideDescription: body.nextSlideDescription ?? body.next_slide_description ?? '',
           itemType: slideItemType,
           visible: slideVisible,
           preset: typeof body.preset === 'string' ? body.preset : null
@@ -880,6 +1323,8 @@ export function createServerApp({
           slideNumber: body.slideNumber ?? 1,
           totalSlides: body.totalSlides ?? 1,
           slideDescription: body.slideDescription ?? '',
+          nextSlideText: typeof body.nextSlideText === 'string' ? body.nextSlideText : '',
+          nextSlideDescription: typeof body.nextSlideDescription === 'string' ? body.nextSlideDescription : '',
           itemType: body.itemType ?? 'song',
           visible: body.visible !== undefined ? Boolean(body.visible) : Boolean(body.text && String(body.text).trim()),
           preset: typeof body.preset === 'string' ? body.preset : null
@@ -924,14 +1369,15 @@ export function createServerApp({
     activePort = typeof addr === 'object' && addr ? addr.port : requestedPort;
 
     heartbeatTimer = setInterval(() => {
-      for (const clientRes of sseClients) {
+      const pingFrame = `event: ping\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`;
+      for (const clientRes of sseClients.keys()) {
         try {
-          clientRes.write(': ping\n\n');
+          clientRes.write(pingFrame);
         } catch {
           sseClients.delete(clientRes);
         }
       }
-    }, 20000);
+    }, 15000);
     heartbeatTimer.unref?.();
 
     if (startPoller) {
@@ -947,7 +1393,7 @@ export function createServerApp({
       clearInterval(heartbeatTimer);
       heartbeatTimer = null;
     }
-    for (const clientRes of sseClients) {
+    for (const clientRes of sseClients.keys()) {
       try {
         clientRes.end();
       } catch {
@@ -972,7 +1418,9 @@ if (isDirectRun) {
     console.log('======================================================');
     console.log(`  Painel do Operador : http://localhost:${port}/control`);
     console.log(`  Tela de Projeção   : http://localhost:${port}/stage`);
+    console.log(`  Retorno de Palco   : http://localhost:${port}/retorno`);
     console.log(`  OBS Transparente   : http://localhost:${port}/stage?bg=transparent`);
+    console.log(`  OBS Lower-Third    : http://localhost:${port}/stage?bg=transparent&layout=lower-third`);
     console.log(`  Documentação / Guia: http://localhost:${port}/docs`);
     if (lan.length > 0) {
       console.log('------------------------------------------------------');

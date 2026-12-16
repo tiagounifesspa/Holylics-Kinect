@@ -1,135 +1,24 @@
 import path from 'node:path';
-import { ALL_PRESETS, isBibleItemType, isChorusDescription } from './style-engine.js';
+import {
+  ALL_PRESETS,
+  BUILTIN_PROFILES,
+  VALID_STATIC_BACKGROUNDS,
+  VALID_LETTER_STYLES,
+  VALID_TRANSITIONS,
+  VALID_SPEEDS,
+  VALID_TEXT_CASES,
+  VALID_TEXT_EFFECTS
+} from '../public/shared/catalog.js';
+import { isBibleItemType, isChorusDescription } from './style-engine.js';
 
-const VALID_STATIC_BGS = new Set(['eclipse-dark', 'paper-light', 'transparent']);
-const VALID_LETTER_STYLES = new Set([
-  'preset',
-  'brush-urban',
-  'tech-wide',
-  'editorial-serif',
-  'condensed-impact',
-  'clean-modern',
-  'outline-neon',
-  'gradient-chrome',
-  'gold-majestic',
-  'worship-script',
-  'cyber-hud',
-  'syne-art',
-  'retro-3d',
-  'ice-crystal',
-  'fire-ember',
-  'double-stroke'
-]);
-const VALID_TRANSITIONS = new Set([
-  'preset',
-  'fade-blur',
-  'zoom-punch',
-  'slide-up',
-  'slide-side',
-  'glitch-cut',
-  'flip-3d'
-]);
-const VALID_SPEEDS = new Set(['slow', 'normal', 'intense']);
-const VALID_CASES = new Set(['uppercase', 'normal', 'capitalize']);
-const VALID_EFFECTS = new Set(['shadow', 'outline', 'glow', 'none']);
+export { BUILTIN_PROFILES };
 
-export const BUILTIN_PROFILES = Object.freeze([
-  Object.freeze({
-    id: 'adoracao',
-    name: 'Adoração Profunda',
-    description: 'Ideal para músicas de adoração (ex.: Poderoso Deus). Vídeos suaves, fontes elegantes e transições fluidas.',
-    accentColor: '#F5A623',
-    animationSpeed: 'slow',
-    textCase: 'uppercase',
-    textEffect: 'shadow',
-    scrimOpacity: 0.35,
-    fontScale: 100,
-    backgrounds: ['custom-media:aurora-adoracao.mp4', 'custom-media:particulas-ouro.mp4'],
-    presets: ['wide-minimal', 'mixed-editorial', 'tech-eclipse'],
-    letterStyles: ['editorial-serif', 'clean-modern', 'gradient-chrome'],
-    transitions: ['fade-blur', 'slide-up', 'flip-3d'],
-    varyOnSlide: true,
-    varyBgOnSong: true,
-    varyBgEveryNSlides: 4,
-    builtin: true
-  }),
-  Object.freeze({
-    id: 'animada',
-    name: 'Louvor Animado & Jovem',
-    description: 'Energia alta para músicas rápidas e celebração. Variação intensa de neon, faixas rasgadas e zoom/glitch.',
-    accentColor: '#E5192D',
-    animationSpeed: 'intense',
-    textCase: 'uppercase',
-    textEffect: 'glow',
-    scrimOpacity: 0.25,
-    fontScale: 105,
-    backgrounds: ['custom-media:ondas-neon.mp4', 'custom-media:eclipse-fogo.mp4'],
-    presets: ['ribbon-red', 'brush-impact', 'tech-eclipse', 'ribbon-contrast'],
-    letterStyles: ['brush-urban', 'tech-wide', 'condensed-impact', 'outline-neon'],
-    transitions: ['zoom-punch', 'glitch-cut', 'slide-side'],
-    varyOnSlide: true,
-    varyBgOnSong: true,
-    varyBgEveryNSlides: 3,
-    builtin: true
-  }),
-  Object.freeze({
-    id: 'calma',
-    name: 'Calma, Oração & Ministração',
-    description: 'Visual sereno e contemplativo com bokeh dourado, tipografia limpa e entradas suaves sem cortes bruscos.',
-    accentColor: '#38BDF8',
-    animationSpeed: 'slow',
-    textCase: 'normal',
-    textEffect: 'shadow',
-    scrimOpacity: 0.45,
-    fontScale: 95,
-    backgrounds: ['custom-media:particulas-ouro.mp4', 'custom-media:aurora-adoracao.mp4'],
-    presets: ['wide-minimal', 'clean-editorial'],
-    letterStyles: ['editorial-serif', 'clean-modern'],
-    transitions: ['fade-blur', 'slide-up'],
-    varyOnSlide: true,
-    varyBgOnSong: true,
-    varyBgEveryNSlides: 0,
-    builtin: true
-  }),
-  Object.freeze({
-    id: 'lyric-play',
-    name: 'Impacto / Lyric Play',
-    description: 'Estilo completo do exemplo1.mp4 alternando vídeos escuros e papel claro, mistura de fontes e faixas de impacto.',
-    accentColor: '#E5192D',
-    animationSpeed: 'normal',
-    textCase: 'uppercase',
-    textEffect: 'shadow',
-    scrimOpacity: 0.3,
-    fontScale: 100,
-    backgrounds: ['custom-media:eclipse-fogo.mp4', 'custom-media:papel-grunge-loop.mp4', 'custom-media:ondas-neon.mp4'],
-    presets: ['brush-impact', 'tech-eclipse', 'wide-minimal', 'ribbon-red', 'mixed-editorial', 'ribbon-contrast'],
-    letterStyles: ['preset', 'brush-urban', 'tech-wide'],
-    transitions: ['preset', 'zoom-punch', 'glitch-cut'],
-    varyOnSlide: true,
-    varyBgOnSong: true,
-    varyBgEveryNSlides: 3,
-    builtin: true
-  }),
-  Object.freeze({
-    id: 'editorial-claro',
-    name: 'Editorial Claro Moderno',
-    description: 'Estética contemporânea clara com papel texturizado, tinta escura e destaques em azul/vermelho.',
-    accentColor: '#2563EB',
-    animationSpeed: 'normal',
-    textCase: 'uppercase',
-    textEffect: 'none',
-    scrimOpacity: 0.15,
-    fontScale: 100,
-    backgrounds: ['custom-media:papel-grunge-loop.mp4', 'paper-light'],
-    presets: ['brush-impact', 'mixed-editorial', 'wide-minimal', 'ribbon-contrast'],
-    letterStyles: ['brush-urban', 'editorial-serif', 'condensed-impact'],
-    transitions: ['fade-blur', 'slide-up', 'zoom-punch'],
-    varyOnSlide: true,
-    varyBgOnSong: true,
-    varyBgEveryNSlides: 0,
-    builtin: true
-  })
-]);
+const VALID_STATIC_BGS = new Set(VALID_STATIC_BACKGROUNDS);
+const VALID_LETTER_STYLE_SET = new Set(VALID_LETTER_STYLES);
+const VALID_TRANSITION_SET = new Set(VALID_TRANSITIONS);
+const VALID_SPEED_SET = new Set(VALID_SPEEDS);
+const VALID_CASE_SET = new Set(VALID_TEXT_CASES);
+const VALID_EFFECT_SET = new Set(VALID_TEXT_EFFECTS);
 
 export function normalizeSongKey(title) {
   if (typeof title !== 'string') return '';
@@ -184,10 +73,10 @@ export function sanitizeProfile(raw, fallbackId = '') {
     ? [...new Set(src.presets.filter(p => ALL_PRESETS.includes(p)))]
     : [];
   const letterStyles = Array.isArray(src.letterStyles)
-    ? [...new Set(src.letterStyles.filter(l => VALID_LETTER_STYLES.has(l)))]
+    ? [...new Set(src.letterStyles.filter(l => VALID_LETTER_STYLE_SET.has(l)))]
     : [];
   const transitions = Array.isArray(src.transitions)
-    ? [...new Set(src.transitions.filter(t => VALID_TRANSITIONS.has(t)))]
+    ? [...new Set(src.transitions.filter(t => VALID_TRANSITION_SET.has(t)))]
     : [];
 
   const accentColor = typeof src.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(src.accentColor.trim())
@@ -199,9 +88,9 @@ export function sanitizeProfile(raw, fallbackId = '') {
     name,
     description,
     accentColor,
-    animationSpeed: VALID_SPEEDS.has(src.animationSpeed) ? src.animationSpeed : 'normal',
-    textCase: VALID_CASES.has(src.textCase) ? src.textCase : 'uppercase',
-    textEffect: VALID_EFFECTS.has(src.textEffect) ? src.textEffect : 'shadow',
+    animationSpeed: VALID_SPEED_SET.has(src.animationSpeed) ? src.animationSpeed : 'normal',
+    textCase: VALID_CASE_SET.has(src.textCase) ? src.textCase : 'uppercase',
+    textEffect: VALID_EFFECT_SET.has(src.textEffect) ? src.textEffect : 'shadow',
     scrimOpacity: Number(clamp(src.scrimOpacity ?? 0.35, 0, 1, 0.35).toFixed(2)),
     fontScale: Math.round(clamp(src.fontScale ?? 100, 70, 140, 100)),
     backgrounds: backgrounds.length > 0 ? backgrounds : ['custom-media:eclipse-fogo.mp4'],
@@ -305,6 +194,8 @@ export function resolveSlideAppearance({
         || p === 'highlight-marker'
         || p === 'neon-frame'
         || p === 'split-duotone'
+        || p === 'golden-orbit'
+        || p === 'glory-spotlight'
       ));
       if (impactSubset.length > 0) presetPool = impactSubset;
     }

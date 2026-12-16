@@ -1,21 +1,5 @@
-export const KINETIC_PRESETS = Object.freeze([
-  'brush-impact',
-  'tech-eclipse',
-  'wide-minimal',
-  'ribbon-red',
-  'mixed-editorial',
-  'ribbon-contrast',
-  'kinetic-poster',
-  'worship-serif',
-  'neon-frame',
-  'highlight-marker',
-  'staircase-flow',
-  'cinema-bars',
-  'split-duotone',
-  'glass-card'
-]);
-
-export const ALL_PRESETS = Object.freeze([...KINETIC_PRESETS, 'clean-editorial']);
+import { KINETIC_PRESETS, ALL_PRESETS } from '../public/shared/catalog.js';
+export { KINETIC_PRESETS, ALL_PRESETS };
 
 const TEXT_ITEM_TYPES = new Set(['text', 'announcement', 'quick_presentation', 'cp', 'cp_announcement']);
 const BIBLE_ITEM_TYPES = new Set(['bible', 'verse', 'bible_verse', 'scripture']);

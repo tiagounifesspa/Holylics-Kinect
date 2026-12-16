@@ -261,12 +261,27 @@ export function extractSlideFromPresentation(apiResponse) {
 
   const slides = Array.isArray(data.slides) ? data.slides : [];
   let activeSlide = slides.find(s => Number(s?.number) === slideNumber);
+  let activeIndex = activeSlide ? slides.indexOf(activeSlide) : -1;
   if (!activeSlide && slideNumber > 0 && slides[slideNumber - 1]) {
     activeSlide = slides[slideNumber - 1];
+    activeIndex = slideNumber - 1;
   }
   if (!activeSlide && slides.length === 1) {
     activeSlide = slides[0];
+    activeIndex = 0;
   }
+
+  let nextSlideObj = null;
+  if (slides.length > 1) {
+    if (slideNumber > 0) {
+      nextSlideObj = slides.find(s => Number(s?.number) === slideNumber + 1) || null;
+    }
+    if (!nextSlideObj && activeIndex >= 0 && slides[activeIndex + 1]) {
+      nextSlideObj = slides[activeIndex + 1];
+    }
+  }
+  const nextSlideText = typeof nextSlideObj?.text === 'string' ? nextSlideObj.text.trim() : '';
+  const nextSlideDescription = typeof nextSlideObj?.slide_description === 'string' ? nextSlideObj.slide_description.trim() : '';
 
   const directText = typeof activeSlide?.text === 'string' && activeSlide.text.trim()
     ? activeSlide.text
@@ -302,6 +317,8 @@ export function extractSlideFromPresentation(apiResponse) {
     slideNumber,
     totalSlides,
     slideDescription,
+    nextSlideText,
+    nextSlideDescription,
     itemType,
     visible
   };
@@ -517,6 +534,10 @@ export function extractSlideFromPluginMap(payload, imageStore = null) {
 
   const visible = (itemType !== 'empty' && (Boolean(cleanText) || Boolean(imageUrl))) || Boolean(alertText);
 
+  const rawNextText = typeof map.next_text === 'string'
+    ? stripHtmlKeepBreaks(map.next_text)
+    : (typeof map.next_slide === 'string' ? stripHtmlKeepBreaks(map.next_slide) : '');
+
   return {
     text: cleanText,
     title,
@@ -524,6 +545,8 @@ export function extractSlideFromPluginMap(payload, imageStore = null) {
     slideNumber,
     totalSlides,
     slideDescription: typeof map.custom_class === 'string' ? map.custom_class.trim() : '',
+    nextSlideText: rawNextText,
+    nextSlideDescription: '',
     itemType: effectiveType,
     imageUrl,
     imageId,

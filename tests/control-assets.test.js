@@ -5,9 +5,20 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 
+function readControlJsBundle() {
+  const files = [
+    path.join(ROOT, 'public', 'shared', 'catalog.js'),
+    path.join(ROOT, 'public', 'control', 'control.js'),
+    path.join(ROOT, 'public', 'control', 'js', 'api.js'),
+    path.join(ROOT, 'public', 'control', 'js', 'confirm-modal.js'),
+    path.join(ROOT, 'public', 'control', 'js', 'live-extras.js')
+  ];
+  return files.filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+}
+
 test('control panel includes PT-BR sections, latched blackout, simulator with exemplo1 lyrics, and zero CDN links', () => {
   const html = fs.readFileSync(path.join(ROOT, 'public', 'control', 'index.html'), 'utf8');
-  const js = fs.readFileSync(path.join(ROOT, 'public', 'control', 'control.js'), 'utf8');
+  const js = readControlJsBundle();
 
   assert.doesNotMatch(html, /https?:\/\//i);
   assert.match(html, /Limpar Tela|Blackout/i);
@@ -30,7 +41,7 @@ test('control.js gates arrow shortcuts behind simulatorMode, auto-persists first
 
 test('control panel exposes visual motion video gallery, slide transition selector, and letter style/case/effect controls', () => {
   const html = fs.readFileSync(path.join(ROOT, 'public', 'control', 'index.html'), 'utf8');
-  const js = fs.readFileSync(path.join(ROOT, 'public', 'control', 'control.js'), 'utf8');
+  const js = readControlJsBundle();
 
   assert.match(html, /Transi[çc][ãa]o/i);
   assert.match(html, /Estilo(s)? de Letra/i);
@@ -134,7 +145,7 @@ test('control panel adopts SPresenter right output column, fixes Live Inspector 
 
 test('control panel exposes all 15 kinetic layouts with visual preview classes in Typography and Profile Editor', () => {
   const css = fs.readFileSync(path.join(ROOT, 'public', 'control', 'control.css'), 'utf8');
-  const js = fs.readFileSync(path.join(ROOT, 'public', 'control', 'control.js'), 'utf8');
+  const js = readControlJsBundle();
 
   const newPresets = [
     'kinetic-poster',

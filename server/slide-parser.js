@@ -13,7 +13,11 @@ export const TAG_TO_PRESET = Object.freeze({
   cascade: 'staircase-flow',
   cinema: 'cinema-bars',
   duotone: 'split-duotone',
-  glass: 'glass-card'
+  glass: 'glass-card',
+  emerald: 'emerald-editorial',
+  focus: 'worship-focus',
+  orbit: 'golden-orbit',
+  spotlight: 'glory-spotlight'
 });
 
 export const PRESET_TAGS = Object.freeze(Object.keys(TAG_TO_PRESET));
@@ -25,7 +29,7 @@ const ORPHAN_CONNECTORS = new Set([
 
 const SECTION_LABEL_RE = /^\[(refr[aã]o|coro|chorus|verso|estrofe|ponte|bridge|pr[eé]-?refr[aã]o|pre-?chorus|intro|introdu[cç][aã]o|final|coda|tag|declama[cç][aã]o)(\s*\d*[a-z]?)?\]$/i;
 const CHORUS_LABEL_RE = /^\[(refr[aã]o|coro|chorus)(\s*\d*[a-z]?)?\]$/i;
-const PRESET_TAG_RE = /^\[(brush|tech|minimal|ribbon|mixed|contrast|clean|poster|serif|neon|marker|cascade|cinema|duotone|glass)\]\s*/i;
+const PRESET_TAG_RE = /^\[(brush|tech|minimal|ribbon|mixed|contrast|clean|poster|serif|neon|marker|cascade|cinema|duotone|glass|emerald|focus|orbit|spotlight)\]\s*/i;
 
 export function stripMarkup(rawText) {
   if (typeof rawText !== 'string') return '';
@@ -34,7 +38,13 @@ export function stripMarkup(rawText) {
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?[^>]+>/g, '');
+    .replace(/<\/?[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'");
 }
 
 export function normalizeForCompare(text) {
@@ -197,11 +207,17 @@ export function parseSlideText(rawText, options = {}) {
   if (contentLines.length === 1 && !preserveProse) {
     lines = splitBalancedLine(contentLines[0]);
   } else {
-    lines = contentLines.map((line) => {
-      const segments = parseSegments(line);
-      const plain = segments.map(s => s.text).join('');
-      return { text: plain, segments };
-    });
+    lines = [];
+    for (const line of contentLines) {
+      const plainCheck = line.replace(/\*\*/g, '');
+      if (!preserveProse && plainCheck.length > 64) {
+        lines.push(...splitBalancedLine(line));
+      } else {
+        const segments = parseSegments(line);
+        const plain = segments.map(s => s.text).join('');
+        lines.push({ text: plain, segments });
+      }
+    }
   }
 
   const cleanText = lines.map(l => l.text).join('\n');

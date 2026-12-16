@@ -1,14 +1,40 @@
+import {
+  VALID_BACKGROUNDS,
+  VALID_PRESETS,
+  VALID_TRANSITIONS,
+  VALID_LETTER_STYLES
+} from '/shared/catalog.js';
+import { createQrSvgElement } from '/shared/qr-svg.js';
+
 const params = new URLSearchParams(window.location.search);
-const queryBg = params.get('bg');
-const queryPreset = params.get('preset');
-const queryTransition = params.get('transition');
-const queryLetterStyle = params.get('letterStyle');
-const queryMedia = params.get('media');
+if (params.get('mode') === 'confidence') {
+  window.location.replace('/retorno');
+}
+
+function sanitizeParam(val, validList) {
+  if (!val) return null;
+  const clean = val.trim();
+  return validList.includes(clean) ? clean : null;
+}
+
+const queryBg = sanitizeParam(params.get('bg'), VALID_BACKGROUNDS);
+const queryPreset = sanitizeParam(params.get('preset'), VALID_PRESETS);
+const queryTransition = sanitizeParam(params.get('transition'), VALID_TRANSITIONS);
+const queryLetterStyle = sanitizeParam(params.get('letterStyle'), VALID_LETTER_STYLES);
+const queryMedia = params.get('media') ? params.get('media').trim() : null;
+const queryLayout = params.get('layout') === 'lower-third' ? 'lower-third' : null;
+const queryFontScale = params.get('fontScale') ? Number(params.get('fontScale')) : null;
+const isPreviewMode = params.get('preview') === '1';
+const hideAlertsFlag = params.get('hideAlerts') === '1';
+const hideMediaFlag = params.get('hideMedia') === '1';
+const perfFlag = params.get('perf') === '1';
+const debugFlag = params.get('debug') === '1';
 const showSafeGuide = params.get('safe') === '1';
 
 const container = document.getElementById('slide-container');
 const stageMediaLayer = document.getElementById('stage-media-layer');
-const stageMediaImg = document.getElementById('stage-media-img');
+const stageMediaImgA = document.getElementById('stage-media-img');
+const stageMediaImgB = document.getElementById('stage-media-img-b');
 const stageAlertBar = document.getElementById('stage-alert-bar');
 const stageAlertText = document.getElementById('stage-alert-text');
 const bibleBgWatermark = document.getElementById('bible-bg-watermark');
@@ -16,9 +42,27 @@ const videoA = document.getElementById('custom-video-a');
 const videoB = document.getElementById('custom-video-b');
 const customImage = document.getElementById('custom-image');
 const safeGuide = document.getElementById('safe-guide');
+const standbyLayer = document.getElementById('stage-standby-layer');
+const standbyLogo = document.getElementById('stage-standby-logo');
+const standbyMessageEl = document.getElementById('stage-standby-message');
+const standbyCountdownEl = document.getElementById('stage-standby-countdown');
+const blackoutCurtain = document.getElementById('stage-blackout-curtain');
+const qrOverlay = document.getElementById('stage-qr-overlay');
+const qrBox = document.getElementById('stage-qr-box');
+const qrLabelEl = document.getElementById('stage-qr-label');
+const qrTextEl = document.getElementById('stage-qr-text');
+const brandBug = document.getElementById('stage-brand-bug');
+const brandBugImg = document.getElementById('stage-brand-bug-img');
+const debugPill = document.getElementById('stage-debug-pill');
 
 if (showSafeGuide && safeGuide) {
   safeGuide.hidden = false;
+}
+if (queryLayout === 'lower-third') {
+  document.body.classList.add('layout-lower-third');
+}
+if (perfFlag) {
+  document.body.classList.add('perf-mode');
 }
 
 let currentRevision = -1;
@@ -26,15 +70,30 @@ let currentPresetApplied = '';
 let currentStyleKey = '';
 let currentCustomMedia = '';
 let currentStageImageUrl = '';
+let activeStageImageSlot = 'a';
 let currentStageAlert = '';
+let currentQrKey = '';
 let currentFontScalePercent = 100;
 let lastRenderedSlide = null;
 let lastRenderedDisplay = null;
 let currentVideoPlaybackRate = 1;
+let currentProjectionMode = 'live';
 let activeVideoSlot = 'a';
+let mediaSwapGen = 0;
 let swapTimer = null;
 let cursorTimer = null;
 let mediaCleanupTimer = null;
+let standbyTickTimer = null;
+let currentStandbyCountdown = null;
+let sseSource = null;
+let sseWatchdogTimer = null;
+let sseReconnectTimer = null;
+let sseRetryDelay = 1200;
+
+function getSpeedMultiplier() {
+  const val = Number.parseFloat(getComputedStyle(document.body).getPropertyValue('--speed-mult'));
+  return Number.isFinite(val) && val > 0 ? val : 1;
+}
 
 function hexToRgba(hex, alpha) {
   const clean = (hex || '#E5192D').replace('#', '');
@@ -84,20 +143,57 @@ function applyDisplayConfig(display, backgroundItems = []) {
   if (!display) return;
   const root = document.documentElement;
   const accent = display.accentColor || '#E5192D';
-  currentFontScalePercent = Number(display.fontScale) || 100;
+  const rawScale = Number.isFinite(queryFontScale) && queryFontScale >= 50 && queryFontScale <= 180
+    ? queryFontScale
+    : (Number(display.fontScale) || 100);
+  currentFontScalePercent = rawScale;
   root.style.setProperty('--accent-color', accent);
   root.style.setProperty('--accent-glow', hexToRgba(accent, 0.58));
   root.style.setProperty('--font-scale', String(currentFontScalePercent / 100));
   root.style.setProperty('--scrim-opacity', String(display.scrimOpacity ?? 0.35));
+  root.style.setProperty('--safe-margin-pct', String(display.safeMarginPct ?? 6));
   applyVideoPlaybackRate(display.videoPlaybackRate ?? 1);
 
-  const effectiveBg = queryBg || display.background || 'custom-media';
-  document.body.classList.remove('bg-transparent', 'bg-eclipse-dark', 'bg-paper-light', 'bg-custom-media', 'media-is-light');
+  const effectiveBg = queryBg || (VALID_BACKGROUNDS.includes(display.background) ? display.background : 'custom-media');
+  document.body.classList.remove(
+    'bg-transparent',
+    'bg-eclipse-dark',
+    'bg-paper-light',
+    'bg-custom-media',
+    'bg-emerald-mist',
+    'bg-golden-orbit',
+    'bg-chroma-green',
+    'bg-chroma-magenta',
+    'media-is-light'
+  );
   document.body.classList.add(`bg-${effectiveBg}`);
 
   const speed = display.animationSpeed || 'normal';
   document.body.classList.remove('speed-slow', 'speed-normal', 'speed-intense');
   document.body.classList.add(`speed-${speed}`);
+
+  const vAlign = display.verticalAlign || 'center';
+  document.body.classList.remove('align-top', 'align-center', 'align-bottom');
+  document.body.classList.add(`align-${vAlign}`);
+
+  document.body.classList.toggle('perf-mode', perfFlag || Boolean(display.performanceMode));
+
+  if (stageMediaLayer) {
+    stageMediaLayer.classList.toggle('is-full-bleed', display.imageFitMode === 'full-bleed');
+  }
+
+  // Brand bug in corner
+  if (brandBug && brandBugImg) {
+    const logoUrl = typeof display.standbyLogoUrl === 'string' && display.standbyLogoUrl.startsWith('/backgrounds/')
+      ? display.standbyLogoUrl
+      : '';
+    if (display.showBrandBug && logoUrl && currentProjectionMode === 'live') {
+      if (brandBugImg.getAttribute('src') !== logoUrl) brandBugImg.src = logoUrl;
+      brandBug.classList.remove('is-hidden');
+    } else {
+      brandBug.classList.add('is-hidden');
+    }
+  }
 
   if (effectiveBg === 'custom-media') {
     const mediaFile = queryMedia || display.customMedia || (Array.isArray(backgroundItems) && backgroundItems[0]?.file) || '';
@@ -114,7 +210,19 @@ function applyDisplayConfig(display, backgroundItems = []) {
   }
 }
 
+function setVideosPausedForBlackout(paused) {
+  for (const v of [videoA, videoB]) {
+    if (!v || !v.getAttribute('src')) continue;
+    if (paused) {
+      v.pause();
+    } else if (v.classList.contains('is-active') && !document.hidden) {
+      v.play().catch(() => {});
+    }
+  }
+}
+
 function clearCustomMedia() {
+  mediaSwapGen += 1;
   clearTimeout(mediaCleanupTimer);
   if (currentCustomMedia) {
     for (const v of [videoA, videoB]) {
@@ -136,6 +244,7 @@ function updateCustomMedia(fileName) {
   }
   if (fileName === currentCustomMedia) return;
   currentCustomMedia = fileName;
+  const swapId = ++mediaSwapGen;
   clearTimeout(mediaCleanupTimer);
 
   const url = `/backgrounds/${encodeURIComponent(fileName)}`;
@@ -143,15 +252,19 @@ function updateCustomMedia(fileName) {
 
   if (isVideo) {
     customImage.classList.remove('is-active');
+    customImage.removeAttribute('src');
     const incoming = activeVideoSlot === 'a' ? videoB : videoA;
     const outgoing = activeVideoSlot === 'a' ? videoA : videoB;
     activeVideoSlot = activeVideoSlot === 'a' ? 'b' : 'a';
 
+    let revealed = false;
     incoming.defaultPlaybackRate = currentVideoPlaybackRate;
     incoming.src = url;
     incoming.currentTime = 0;
 
     const reveal = () => {
+      if (revealed || swapId !== mediaSwapGen) return;
+      revealed = true;
       try {
         incoming.playbackRate = currentVideoPlaybackRate;
       } catch {
@@ -159,30 +272,60 @@ function updateCustomMedia(fileName) {
       }
       incoming.classList.add('is-active');
       outgoing.classList.remove('is-active');
+      if (currentProjectionMode === 'blackout' || (isPreviewMode && document.hidden)) {
+        incoming.pause();
+      }
       mediaCleanupTimer = setTimeout(() => {
+        if (swapId !== mediaSwapGen) return;
         outgoing.pause();
         outgoing.removeAttribute('src');
         outgoing.load();
       }, 720);
     };
 
+    const onError = () => {
+      if (swapId !== mediaSwapGen) return;
+      // Fallback cleanly to eclipse-dark if video fails to load/decode
+      document.body.classList.remove('bg-custom-media');
+      document.body.classList.add('bg-eclipse-dark');
+    };
+
     incoming.addEventListener('loadeddata', reveal, { once: true });
-    incoming.play().then(() => {
-      try {
-        incoming.playbackRate = currentVideoPlaybackRate;
-      } catch {
-        // ignore
-      }
-    }).catch(() => {
+    incoming.addEventListener('error', onError, { once: true });
+    if (currentProjectionMode !== 'blackout' && !(isPreviewMode && document.hidden)) {
+      incoming.play().then(() => {
+        if (swapId !== mediaSwapGen) return;
+        try {
+          incoming.playbackRate = currentVideoPlaybackRate;
+        } catch {
+          // ignore
+        }
+      }).catch(() => {
+        reveal();
+      });
+    } else {
       reveal();
-    });
+    }
   } else {
     for (const v of [videoA, videoB]) {
       v.classList.remove('is-active');
       v.pause();
+      v.removeAttribute('src');
+      v.load();
     }
-    customImage.src = url;
-    customImage.classList.add('is-active');
+    const loader = new Image();
+    loader.src = url;
+    const showImg = () => {
+      if (swapId !== mediaSwapGen) return;
+      customImage.src = url;
+      customImage.classList.add('is-active');
+    };
+    if (typeof loader.decode === 'function') {
+      loader.decode().then(showImg).catch(showImg);
+    } else {
+      loader.onload = showImg;
+      loader.onerror = showImg;
+    }
   }
 }
 
@@ -338,9 +481,17 @@ function buildSlideDom(slide, presetName, display = {}) {
       const refBadge = document.createElement('div');
       refBadge.className = 'bible-ref-badge';
       refBadge.appendChild(createBibleHeaderIconSvg());
+      const rawRefTitle = slide.title.trim();
+      const dashParts = rawRefTitle.split(' - ');
       const refText = document.createElement('span');
-      refText.textContent = slide.title.trim();
+      refText.textContent = dashParts[0].trim();
       refBadge.appendChild(refText);
+      if (dashParts.length > 1 && dashParts[1].trim()) {
+        const verPill = document.createElement('span');
+        verPill.className = 'bible-version-pill';
+        verPill.textContent = dashParts.slice(1).join(' - ').trim();
+        refBadge.appendChild(verPill);
+      }
       const rightRule = document.createElement('span');
       rightRule.className = 'bible-header-rule is-right';
       topHeader.appendChild(leftRule);
@@ -363,10 +514,24 @@ function buildSlideDom(slide, presetName, display = {}) {
         ? lineObj.segments
         : [{ text: lineObj.text || '', accent: false }];
       segments.forEach((seg) => {
-        const span = document.createElement('span');
-        span.className = seg.accent ? 'lyric-segment is-accent' : 'lyric-segment';
-        span.textContent = formatSegmentText(seg.text, textCase);
-        lineEl.appendChild(span);
+        const formatted = formatSegmentText(seg.text, textCase);
+        // Style leading verse numbers (e.g., "16 Porque...") with superscript cleanly via DOM nodes
+        const numMatch = formatted.match(/^(\d{1,3})\s+([\s\S]+)$/);
+        if (numMatch && !seg.accent) {
+          const sup = document.createElement('sup');
+          sup.className = 'bible-verse-num';
+          sup.textContent = numMatch[1];
+          lineEl.appendChild(sup);
+          const span = document.createElement('span');
+          span.className = 'lyric-segment';
+          span.textContent = numMatch[2];
+          lineEl.appendChild(span);
+        } else {
+          const span = document.createElement('span');
+          span.className = seg.accent ? 'lyric-segment is-accent' : 'lyric-segment';
+          span.textContent = formatted;
+          lineEl.appendChild(span);
+        }
       });
       stack.appendChild(lineEl);
     });
@@ -378,6 +543,17 @@ function buildSlideDom(slide, presetName, display = {}) {
 
   const stack = document.createElement('div');
   stack.className = 'lyric-stack';
+
+  if (queryLayout === 'lower-third' && slide?.title && slide.title.trim()) {
+    const pill = document.createElement('div');
+    pill.className = 'lower-third-pill';
+    pill.textContent = slide.title.trim();
+    stack.appendChild(pill);
+  }
+
+  const effectiveTransition = queryTransition || display?.transition || 'preset';
+  const useWordSpans = effectiveTransition === 'word-blur';
+  let wordCounter = 0;
 
   lines.forEach((lineObj, idx) => {
     const lineEl = document.createElement('div');
@@ -452,6 +628,17 @@ function buildSlideDom(slide, presetName, display = {}) {
       if (idx === heroIdx && lines.length >= 2) {
         lineEl.classList.add('is-hero');
       }
+    } else if (!isBible && presetName === 'emerald-editorial') {
+      if (idx === heroIdx || lines.length === 1) {
+        lineEl.classList.add('is-hero');
+      }
+      if (lines.length >= 2) {
+        lineEl.classList.add(idx % 2 === 0 ? 'is-align-left' : 'is-align-right');
+      }
+    } else if (!isBible && (presetName === 'worship-focus' || presetName === 'golden-orbit' || presetName === 'glory-spotlight')) {
+      if (idx === heroIdx || lines.length === 1) {
+        lineEl.classList.add('is-hero');
+      }
     }
 
     const segments = Array.isArray(lineObj.segments) && lineObj.segments.length > 0
@@ -459,10 +646,27 @@ function buildSlideDom(slide, presetName, display = {}) {
       : [{ text: lineObj.text || '', accent: false }];
 
     segments.forEach((seg) => {
-      const span = document.createElement('span');
-      span.className = seg.accent ? 'lyric-segment is-accent' : 'lyric-segment';
-      span.textContent = formatSegmentText(seg.text, textCase);
-      lineEl.appendChild(span);
+      const formatted = formatSegmentText(seg.text, textCase);
+      if (useWordSpans) {
+        const parts = formatted.split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            lineEl.appendChild(document.createTextNode(part));
+            return;
+          }
+          const wSpan = document.createElement('span');
+          wSpan.className = seg.accent ? 'lyric-segment is-accent lyric-word' : 'lyric-segment lyric-word';
+          wSpan.style.setProperty('--word-idx', String(wordCounter++));
+          wSpan.textContent = part;
+          lineEl.appendChild(wSpan);
+        });
+      } else {
+        const span = document.createElement('span');
+        span.className = seg.accent ? 'lyric-segment is-accent' : 'lyric-segment';
+        span.textContent = formatted;
+        lineEl.appendChild(span);
+      }
     });
 
     stack.appendChild(lineEl);
@@ -568,8 +772,8 @@ function fitBibleText() {
   const scaleFactor = Math.max(0.7, Math.min(1.4, (currentFontScalePercent || 100) / 100));
 
   // Binary search for the largest font size that fills the available central viewport without overflow
-  let low = 20;
-  let high = Math.round(Math.min(170, Math.max(48, availH * 0.28 * scaleFactor)));
+  let low = 12;
+  let high = Math.round(Math.min(180, Math.max(48, availH * 0.28 * scaleFactor)));
   let best = low;
 
   while (low <= high) {
@@ -588,7 +792,7 @@ function fitBibleText() {
   }
 
   // Apply user fontScale cleanly while guaranteeing zero clipping
-  const desired = Math.max(20, Math.round(best * (scaleFactor < 1 ? scaleFactor : 1)));
+  const desired = Math.max(12, Math.round(best * (scaleFactor < 1 ? scaleFactor : 1)));
   for (const el of verseLines) {
     el.style.fontSize = `${desired}px`;
   }
@@ -598,7 +802,7 @@ function autoFitSlide() {
   const root = document.documentElement;
   root.style.setProperty('--fit-scale', '1');
 
-  if (container.classList.contains('slide-is-bible')) {
+  if (container.classList.contains('slide-is-bible') && queryLayout !== 'lower-third') {
     fitBibleText();
     return;
   }
@@ -606,19 +810,25 @@ function autoFitSlide() {
   const content = container.firstElementChild;
   if (!content) return;
 
-  const maxW = window.innerWidth * 0.90;
-  const maxH = window.innerHeight * 0.86;
+  const safeMargin = Number.parseFloat(getComputedStyle(root).getPropertyValue('--safe-margin-pct')) || 6;
+  const maxW = window.innerWidth * (1 - (safeMargin * 2) / 100);
+  const maxH = queryLayout === 'lower-third'
+    ? window.innerHeight * 0.28
+    : window.innerHeight * (1 - (safeMargin * 2.2) / 100);
   const fontScale = Number.parseFloat(getComputedStyle(root).getPropertyValue('--font-scale')) || 1;
-  const baseW = Math.max(content.offsetWidth, content.scrollWidth);
-  const baseH = Math.max(content.offsetHeight, content.scrollHeight);
+  const rect = content.getBoundingClientRect();
+  const baseW = Math.max(content.offsetWidth, content.scrollWidth, rect.width / (fontScale || 1));
+  const baseH = Math.max(content.offsetHeight, content.scrollHeight, rect.height / (fontScale || 1));
   const measuredW = baseW * fontScale;
   const measuredH = baseH * fontScale;
   if (measuredW <= 0 || measuredH <= 0) return;
 
+  // Support proportional up-scaling on 4K displays (>= 2560px) while keeping 1080p capped at 1.0
+  const maxAllowedFit = window.innerWidth >= 2560 ? 1.45 : 1;
   const scaleX = maxW / measuredW;
   const scaleY = maxH / measuredH;
-  const fit = Math.min(1, scaleX, scaleY);
-  if (fit < 0.995) {
+  const fit = Math.min(maxAllowedFit, scaleX, scaleY);
+  if (Math.abs(fit - 1) > 0.005) {
     root.style.setProperty('--fit-scale', String(Math.max(0.28, Number(fit.toFixed(3)))));
   }
 }
@@ -638,28 +848,66 @@ container.addEventListener('animationend', () => {
 });
 
 function updateProjectedImage(slide) {
-  if (!stageMediaLayer || !stageMediaImg) return;
-  const nextUrl = slide?.visible && slide?.imageUrl ? String(slide.imageUrl) : '';
+  if (!stageMediaLayer || !stageMediaImgA || !stageMediaImgB) return;
+  if (hideMediaFlag || currentProjectionMode !== 'live') {
+    stageMediaLayer.classList.add('is-hidden');
+    stageMediaImgA.classList.remove('is-active');
+    stageMediaImgB.classList.remove('is-active');
+    currentStageImageUrl = '';
+    return;
+  }
+  const rawUrl = slide?.visible && slide?.imageUrl ? String(slide.imageUrl).trim() : '';
+  const nextUrl = rawUrl.startsWith('/api/live-image') ? rawUrl : '';
   if (!nextUrl) {
     if (currentStageImageUrl) {
       stageMediaLayer.classList.add('is-hidden');
+      stageMediaImgA.classList.remove('is-active');
+      stageMediaImgB.classList.remove('is-active');
+      stageMediaImgA.removeAttribute('src');
+      stageMediaImgB.removeAttribute('src');
       currentStageImageUrl = '';
     }
     return;
   }
   if (nextUrl !== currentStageImageUrl) {
     currentStageImageUrl = nextUrl;
-    stageMediaImg.src = nextUrl;
+    const incoming = activeStageImageSlot === 'a' ? stageMediaImgB : stageMediaImgA;
+    const outgoing = activeStageImageSlot === 'a' ? stageMediaImgA : stageMediaImgB;
+    activeStageImageSlot = activeStageImageSlot === 'a' ? 'b' : 'a';
+
+    const loader = new Image();
+    loader.src = nextUrl;
+    const revealImg = () => {
+      if (currentStageImageUrl !== nextUrl) return;
+      incoming.src = nextUrl;
+      stageMediaLayer.classList.remove('is-hidden');
+      incoming.classList.add('is-active');
+      outgoing.classList.remove('is-active');
+    };
+    if (typeof loader.decode === 'function') {
+      loader.decode().then(revealImg).catch(revealImg);
+    } else {
+      loader.onload = revealImg;
+      loader.onerror = revealImg;
+    }
+  } else {
+    stageMediaLayer.classList.remove('is-hidden');
   }
-  stageMediaLayer.classList.remove('is-hidden');
 }
 
 function updateProjectedAlert(slide) {
   if (!stageAlertBar || !stageAlertText) return;
+  if (hideAlertsFlag || currentProjectionMode !== 'live') {
+    stageAlertBar.classList.add('is-hidden');
+    document.body.classList.remove('has-active-alert');
+    currentStageAlert = '';
+    return;
+  }
   const nextAlert = slide?.visible && slide?.alert ? String(slide.alert).trim() : '';
   if (!nextAlert) {
     if (currentStageAlert) {
       stageAlertBar.classList.add('is-hidden');
+      document.body.classList.remove('has-active-alert');
       currentStageAlert = '';
     }
     return;
@@ -667,8 +915,93 @@ function updateProjectedAlert(slide) {
   if (nextAlert !== currentStageAlert) {
     currentStageAlert = nextAlert;
     stageAlertText.textContent = nextAlert;
+    stageAlertText.classList.toggle('is-marquee', nextAlert.length > 68);
   }
   stageAlertBar.classList.remove('is-hidden');
+  document.body.classList.add('has-active-alert');
+}
+
+function updateQrOverlay(qr) {
+  if (!qrOverlay || !qrBox || !qrLabelEl || !qrTextEl) return;
+  if (!qr?.visible || !qr?.url || currentProjectionMode !== 'live') {
+    qrOverlay.classList.add('is-hidden');
+    currentQrKey = '';
+    return;
+  }
+  const key = `${qr.url}|${qr.label || ''}|${qr.text || ''}`;
+  if (key !== currentQrKey) {
+    currentQrKey = key;
+    qrBox.replaceChildren(createQrSvgElement(qr.url));
+    qrLabelEl.textContent = qr.label || 'Escaneie o QR Code';
+    qrTextEl.textContent = qr.text || qr.url;
+  }
+  qrOverlay.classList.remove('is-hidden');
+}
+
+function formatCountdownMMSS(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function tickStandbyCountdown() {
+  if (!standbyCountdownEl || !currentStandbyCountdown) return;
+  if (!currentStandbyCountdown.running || !currentStandbyCountdown.endsAt) {
+    standbyCountdownEl.hidden = true;
+    return;
+  }
+  const remSec = Math.max(0, Math.ceil((currentStandbyCountdown.endsAt - Date.now()) / 1000));
+  standbyCountdownEl.textContent = formatCountdownMMSS(remSec);
+  standbyCountdownEl.hidden = false;
+}
+
+function updateProjectionModeLayers(payload, display) {
+  const mode = payload.projectionMode || (payload.blackout ? 'blackout' : 'live');
+  currentProjectionMode = mode;
+
+  // F8 True Blackout: #000 curtain + pause videos
+  if (blackoutCurtain) {
+    blackoutCurtain.classList.toggle('is-hidden', mode !== 'blackout');
+  }
+  setVideosPausedForBlackout(mode === 'blackout');
+
+  // F9 Standby / Church Logo + Pre-Service Countdown
+  if (standbyLayer) {
+    const isStandby = mode === 'standby-logo';
+    standbyLayer.classList.toggle('is-hidden', !isStandby);
+    if (isStandby) {
+      const logoUrl = typeof display?.standbyLogoUrl === 'string' && display.standbyLogoUrl.startsWith('/backgrounds/')
+        ? display.standbyLogoUrl
+        : '';
+      if (standbyLogo) {
+        if (logoUrl) {
+          if (standbyLogo.getAttribute('src') !== logoUrl) standbyLogo.src = logoUrl;
+          standbyLogo.hidden = false;
+        } else {
+          standbyLogo.hidden = true;
+        }
+      }
+      currentStandbyCountdown = payload.standbyCountdown || null;
+      if (standbyMessageEl) {
+        const msg = currentStandbyCountdown?.running && currentStandbyCountdown?.label
+          ? currentStandbyCountdown.label
+          : (display?.standbyMessage || 'O culto já vai começar');
+        standbyMessageEl.textContent = msg;
+      }
+      tickStandbyCountdown();
+      if (!standbyTickTimer) {
+        standbyTickTimer = setInterval(tickStandbyCountdown, 500);
+      }
+    } else if (standbyTickTimer) {
+      clearInterval(standbyTickTimer);
+      standbyTickTimer = null;
+    }
+  }
 }
 
 function renderState(payload, forceRemount = false) {
@@ -690,11 +1023,17 @@ function renderState(payload, forceRemount = false) {
         textEffect: appearance.textEffect || baseDisplay.textEffect,
         scrimOpacity: appearance.scrimOpacity !== undefined ? appearance.scrimOpacity : baseDisplay.scrimOpacity,
         videoPlaybackRate: appearance.videoPlaybackRate !== undefined ? appearance.videoPlaybackRate : baseDisplay.videoPlaybackRate,
-        fontScale: appearance.fontScale || baseDisplay.fontScale
+        fontScale: appearance.fontScale || baseDisplay.fontScale,
+        verticalAlign: appearance.verticalAlign || baseDisplay.verticalAlign,
+        safeMarginPct: appearance.safeMarginPct !== undefined ? appearance.safeMarginPct : baseDisplay.safeMarginPct,
+        performanceMode: appearance.performanceMode !== undefined ? appearance.performanceMode : baseDisplay.performanceMode,
+        imageFitMode: appearance.imageFitMode || baseDisplay.imageFitMode
       }
     : baseDisplay;
 
+  updateProjectionModeLayers(payload, display);
   applyDisplayConfig(display, payload.backgroundItems || []);
+  updateQrOverlay(payload.activeQrOverlay);
 
   if (!slide) return;
 
@@ -732,11 +1071,15 @@ function renderState(payload, forceRemount = false) {
     swapTimer = null;
   }
 
+  const speedMult = getSpeedMultiplier();
+  const hideDelayMs = Math.round(240 * speedMult);
+  const exitDelayMs = Math.round(190 * speedMult);
+
   if (!slide.visible || !slide.parsed?.lines?.length) {
     container.classList.add('is-hidden');
     swapTimer = setTimeout(() => {
       container.replaceChildren();
-    }, 240);
+    }, hideDelayMs);
     return;
   }
 
@@ -745,24 +1088,71 @@ function renderState(payload, forceRemount = false) {
     container.classList.add('is-exiting');
     swapTimer = setTimeout(() => {
       mountSlide(slide, effectivePreset, display);
-    }, 190);
+    }, exitDelayMs);
   } else {
     mountSlide(slide, effectivePreset, display);
   }
 }
 
+function setDebugStatus(msg, visible = false) {
+  if (!debugFlag || !debugPill) return;
+  debugPill.textContent = msg;
+  debugPill.hidden = !visible;
+}
+
+function resetSseWatchdog() {
+  clearTimeout(sseWatchdogTimer);
+  sseWatchdogTimer = setTimeout(() => {
+    setDebugStatus('SSE sem resposta — reconectando...', true);
+    if (sseSource) {
+      try { sseSource.close(); } catch { /* ignore */ }
+      sseSource = null;
+    }
+    scheduleSseReconnect();
+  }, 35000);
+}
+
+function scheduleSseReconnect() {
+  clearTimeout(sseReconnectTimer);
+  sseReconnectTimer = setTimeout(() => {
+    connectSse();
+  }, sseRetryDelay);
+  sseRetryDelay = Math.min(10000, Math.round(sseRetryDelay * 1.5));
+}
+
 function connectSse() {
-  const es = new EventSource('/api/events');
+  if (isPreviewMode) return;
+  clearTimeout(sseReconnectTimer);
+  if (sseSource) {
+    try { sseSource.close(); } catch { /* ignore */ }
+  }
+  const role = queryBg === 'transparent' || queryLayout === 'lower-third' ? 'obs' : 'stage';
+  const es = new EventSource(`/api/events?role=${role}`);
+  sseSource = es;
+  resetSseWatchdog();
+
+  es.addEventListener('ping', () => {
+    sseRetryDelay = 1200;
+    setDebugStatus('', false);
+    resetSseWatchdog();
+  });
 
   es.addEventListener('state', (ev) => {
+    sseRetryDelay = 1200;
+    setDebugStatus('', false);
+    resetSseWatchdog();
     try {
-      renderState(JSON.parse(ev.data), true);
+      const data = JSON.parse(ev.data);
+      // Avoid unnecessary flicker on reconnect if revision did not change
+      const firstMount = currentRevision === -1;
+      renderState(data, firstMount);
     } catch {
       // ignore malformed frame
     }
   });
 
   es.addEventListener('slide', (ev) => {
+    resetSseWatchdog();
     try {
       renderState(JSON.parse(ev.data), false);
     } catch {
@@ -771,6 +1161,16 @@ function connectSse() {
   });
 
   es.addEventListener('config', (ev) => {
+    resetSseWatchdog();
+    try {
+      renderState(JSON.parse(ev.data), false);
+    } catch {
+      // ignore
+    }
+  });
+
+  es.addEventListener('status', (ev) => {
+    resetSseWatchdog();
     try {
       renderState(JSON.parse(ev.data), false);
     } catch {
@@ -779,7 +1179,10 @@ function connectSse() {
   });
 
   es.onerror = () => {
-    // Native EventSource reconnects automatically
+    setDebugStatus('Conexão SSE instável — reconectando...', true);
+    if (es.readyState === EventSource.CLOSED) {
+      scheduleSseReconnect();
+    }
   };
 }
 
@@ -788,6 +1191,30 @@ window.addEventListener('message', (ev) => {
   if (ev.origin !== window.location.origin) return;
   if (ev.data?.type === 'kinetic-state' && ev.data.payload) {
     renderState(ev.data.payload, Boolean(ev.data.forceRemount));
+  }
+  if (ev.data?.type === 'kinetic-safe-guide' && safeGuide) {
+    safeGuide.hidden = !ev.data.enabled;
+  }
+});
+
+// Re-fit lyrics automatically once local fonts finish loading
+if (document.fonts) {
+  document.fonts.ready.then(() => requestAnimationFrame(autoFitSlide));
+  document.fonts.addEventListener?.('loadingdone', () => requestAnimationFrame(autoFitSlide));
+}
+
+// Pause preview videos when tab is hidden to save GPU
+document.addEventListener('visibilitychange', () => {
+  if (isPreviewMode) {
+    setVideosPausedForBlackout(document.hidden || currentProjectionMode === 'blackout');
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  clearTimeout(sseWatchdogTimer);
+  clearTimeout(sseReconnectTimer);
+  if (sseSource) {
+    try { sseSource.close(); } catch { /* ignore */ }
   }
 });
 

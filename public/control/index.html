@@ -10,7 +10,7 @@
 </head>
 
 <body>
-  <!-- TOP STUDIO HEADER BAR -->
+  <!-- TOP STUDIO HEADER BAR (Clean 3-Zone Layout) -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand">
@@ -29,9 +29,10 @@
       </div>
     </div>
 
-    <div class="topbar-telemetry" aria-label="Resumo da configuração ativa">
-      <button type="button" class="tele-chip tele-chip-btn" id="tele-profile" title="Abrir Predefinições">
-        <span class="tele-key">Perfil:</span> <span class="tele-val">Manual</span>
+    <!-- Hidden semantic telemetry mirror kept for screen readers / quick state summary -->
+    <div class="topbar-telemetry sr-only-desktop" aria-label="Resumo da configuração ativa">
+      <button type="button" class="tele-chip tele-chip-btn" id="tele-profile" title="Abrir Temas">
+        <span class="tele-key">Tema:</span> <span class="tele-val">Manual</span>
       </button>
       <span class="tele-chip" id="tele-bg">
         <span class="tele-key">Fundo:</span> <span class="tele-val">Vídeos em Loop</span>
@@ -45,95 +46,133 @@
     </div>
 
     <div class="topbar-actions">
-      <button id="btn-blackout" class="btn btn-blackout" type="button" title="Travar tela limpa (Blackout)">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M5.6 5.6l12.8 12.8" />
+      <div class="proj-mode-group" role="group" aria-label="Controles rápidos de tela">
+        <button id="btn-blackout" class="btn btn-blackout is-prominent" type="button" aria-pressed="false"
+          title="F8 — Apagar tela (#000) e pausar vídeos (Atalho: B)">
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M5.6 5.6l12.8 12.8" />
+          </svg>
+          <span id="blackout-label">Blackout</span>
+          <kbd class="btn-kbd">B</kbd>
+        </button>
+        <button id="btn-mode-standby" class="btn btn-mode-pill" type="button" data-proj-mode="standby-logo" aria-pressed="false"
+          title="F9 — Exibir Logo da Igreja e Contagem Pré-Culto">
+          Logo
+        </button>
+        <button id="btn-mode-clear" class="btn btn-mode-pill" type="button" data-proj-mode="clear-text" aria-pressed="false"
+          title="F10 — Limpar apenas a letra mantendo vídeo/fundo rodando">
+          Limpar Letra
+        </button>
+      </div>
+
+      <!-- Clean Dropdown Menu for Screens & OBS Outputs (reduces topbar clutter) -->
+      <details id="screens-menu" class="screens-dropdown">
+        <summary class="btn btn-secondary screens-summary" title="Abrir Telão, Retorno de Palco ou copiar URLs para OBS">
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="14" rx="2" />
+            <path d="M8 20h8M12 18v2" />
+          </svg>
+          <span>Telas &amp; OBS</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </summary>
+        <div class="screens-popover" role="menu">
+          <div class="popover-group-label">ABRIR TELAS</div>
+          <a href="/stage" target="_blank" rel="noopener" class="popover-item btn-stage-cta" role="menuitem">
+            <strong>Telão Principal</strong>
+            <span>Projeção em tela cheia (/stage)</span>
+          </a>
+          <a href="/retorno" target="_blank" rel="noopener" class="popover-item" role="menuitem">
+            <strong>Retorno de Palco</strong>
+            <span>Próximo slide, relógio e recados (/retorno)</span>
+          </a>
+          <div class="popover-divider"></div>
+          <div class="popover-group-label">COPIAR PARA OBS / VMIX</div>
+          <button id="btn-copy-obs-local" class="popover-item" type="button" role="menuitem">
+            <strong>OBS Transparente (Local)</strong>
+            <span>Fundo alfa para este computador</span>
+          </button>
+          <button id="btn-copy-obs-lan" class="popover-item" type="button" role="menuitem" hidden>
+            <strong>OBS Transparente (Rede)</strong>
+            <span>Para OBS em outro PC na rede</span>
+          </button>
+          <button id="btn-copy-lower-third" class="popover-item" type="button" role="menuitem">
+            <strong>OBS Lower-Third (Rodapé)</strong>
+            <span>Letras compactas na parte inferior</span>
+          </button>
+        </div>
+      </details>
+
+      <button id="btn-open-cmd" class="btn btn-ghost btn-cmd-trigger" type="button" title="Busca rápida de comandos e Temas (Ctrl+K)">
+        <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
         </svg>
-        <span id="blackout-label">Limpar Tela (Blackout)</span>
-      </button>
-      <a href="/stage" target="_blank" rel="noopener" class="btn btn-primary btn-stage-cta"
-        title="Abrir projeção em tela cheia">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-          <rect x="2" y="4" width="20" height="14" rx="2" />
-          <path d="M8 20h8M12 18v2" />
-        </svg>
-        Abrir Telão
-      </a>
-      <button id="btn-copy-obs-local" class="btn btn-secondary" type="button"
-        title="Copiar URL transparente para OBS neste computador">
-        OBS Local
-      </button>
-      <button id="btn-copy-obs-lan" class="btn btn-secondary" type="button" hidden
-        title="Copiar URL transparente para OBS em outro PC da rede">
-        OBS Rede
+        <span class="cmd-label">Buscar</span>
+        <kbd class="btn-kbd">Ctrl+K</kbd>
       </button>
     </div>
   </header>
 
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- 3-PANE PRO EDITOR STUDIO SHELL -->
   <div id="studio-shell" class="studio-shell" data-active-tab="live">
 
     <!-- LEFT NAVIGATION SIDEBAR MENU -->
     <aside class="studio-nav" aria-label="Menu do Estúdio">
-      <div class="nav-group">
+      <div class="nav-group" role="tablist" aria-label="Abas principais do estúdio">
         <div class="nav-group-label">PROJEÇÃO</div>
-        <button type="button" class="nav-item is-active" data-tab="live">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="nav-item is-active" data-tab="live" role="tab" aria-selected="true">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="6 4 20 12 6 20 6 4" />
           </svg>
-          <span class="nav-text">Simulador</span>
+          <span class="nav-text">Ao Vivo &amp; Simulador</span>
           <span class="nav-kbd">1</span>
         </button>
-        <button type="button" class="nav-item" data-tab="profiles">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="nav-item" data-tab="profiles" role="tab" aria-selected="false">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 3l2.4 4.8L20 9l-4 3.9.9 5.6L12 15.8 7.1 18.5 8 12.9 4 9l5.6-1.2L12 3z" />
           </svg>
           <span class="nav-text">Temas</span>
-          <span id="nav-profile-badge" class="nav-badge">5</span>
+          <span id="nav-profile-badge" class="nav-badge">7</span>
         </button>
-      </div>
 
-      <div class="nav-group">
-        <div class="nav-group-label">ESTILO VISUAL</div>
-        <button type="button" class="nav-item" data-tab="backgrounds">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="nav-group-label" style="margin-top:0.55rem;">ESTILO VISUAL</div>
+        <button type="button" class="nav-item" data-tab="backgrounds" role="tab" aria-selected="false">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5" />
           </svg>
           <span class="nav-text">Fundos e Vídeos</span>
-          <span id="nav-media-count" class="nav-badge">5</span>
+          <span id="nav-media-count" class="nav-badge">9</span>
         </button>
-        <button type="button" class="nav-item" data-tab="typography">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="nav-item" data-tab="typography" role="tab" aria-selected="false">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 7V4h16v3M9 20h6M12 4v16" />
           </svg>
           <span class="nav-text">Letras e Presets</span>
           <span class="nav-kbd">4</span>
         </button>
-        <button type="button" class="nav-item" data-tab="transitions">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="nav-item" data-tab="transitions" role="tab" aria-selected="false">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M13 5l7 7-7 7" />
           </svg>
           <span class="nav-text">Transições</span>
           <span class="nav-kbd">5</span>
         </button>
-      </div>
 
-      <div class="nav-group">
-        <div class="nav-group-label">SISTEMA</div>
-        <button type="button" class="nav-item" data-tab="integration">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="nav-group-label" style="margin-top:0.55rem;">SISTEMA</div>
+        <button type="button" class="nav-item" data-tab="integration" role="tab" aria-selected="false">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z" />
           </svg>
           <span class="nav-text">Integração Holyrics</span>
           <span id="nav-conn-dot" class="nav-status-dot"></span>
         </button>
-        <button type="button" class="nav-item" data-tab="docs"
+        <button type="button" class="nav-item" data-tab="docs" role="tab" aria-selected="false"
           title="Abrir tutorial completo de conexão e utilização na mesma tela">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           </svg>
@@ -145,7 +184,7 @@
       <div class="nav-footer">
         <div class="sim-mode-box">
           <div class="sim-mode-top">
-            <span class="sim-mode-title">Modo Simulador</span>
+            <label for="toggle-simulator" class="sim-mode-title">Modo Simulador</label>
             <label class="switch" title="Pausa o Holyrics e permite testar slides locais (use ← → para navegar)">
               <input type="checkbox" id="toggle-simulator" />
               <span class="slider"></span>
@@ -158,85 +197,225 @@
 
     <!-- CENTER WORKSPACE: DECK & TOOL PANELS + BOTTOM STATUS BAR -->
     <main class="studio-center">
-      <div id="blackout-banner" class="blackout-banner" hidden>
-        <strong>TELA LIMPA TRAVADA (BLACKOUT)</strong> — <span id="pending-preview">Aguardando liberação</span>
+      <div id="blackout-banner" class="blackout-banner" role="alert" aria-live="assertive" hidden>
+        <strong>TELA TRAVADA</strong> — <span id="pending-preview">Aguardando liberação</span>
       </div>
 
-      <div id="outdated-server-banner" class="outdated-banner" hidden>
+      <div id="outdated-server-banner" class="outdated-banner" role="alert" hidden>
         <strong>Servidor antigo em execução:</strong> feche a janela preta anterior e abra o <code>iniciar.bat</code>
-        novamente para ativar Estilos de Letras, Transições, Bíblia e Galeria de Vídeos.
+        novamente para ativar todos os recursos.
       </div>
 
       <!-- MAIN DOCK PANELS -->
       <div class="studio-dock">
 
-        <!-- PANEL 1: ESTÚDIO AO VIVO & SIMULADOR -->
-        <section class="dock-panel is-active" data-panel="live">
+        <!-- PANEL 1: MESA AO VIVO & SIMULADOR (Clean Focused Sub-Views) -->
+        <section class="dock-panel is-active" data-panel="live" role="tabpanel">
           <div class="live-deck-toolbar">
-            <h2 class="deck-title">SIMULADOR</h2>
-            <div class="deck-filter-bar" aria-label="Filtrar slides do simulador">
-
-
+            <div>
+              <h2 class="deck-title">CONTROLE DO CULTO</h2>
+            </div>
+            <div class="live-subtabs" role="tablist" aria-label="Áreas da operação ao vivo">
+              <button type="button" class="live-subtab is-active" data-live-view="desk" role="tab" aria-selected="true">
+                Ao Vivo
+              </button>
+              <button type="button" class="live-subtab" data-live-view="retorno" role="tab" aria-selected="false">
+                Retorno de Palco
+              </button>
+              <button type="button" class="live-subtab" data-live-view="setlist" role="tab" aria-selected="false">
+                Repertório &amp; Avisos
+              </button>
+              <button type="button" class="live-subtab" data-live-view="simulator" role="tab" aria-selected="false">
+                Simulador
+              </button>
             </div>
           </div>
 
-          <div class="live-deck-split">
-            <div id="sim-slide-list" class="sim-list"></div>
-            <div id="sim-empty-filter" class="sim-empty-filter" hidden>
-              Nenhum slide encontrado para este filtro. Use a <strong>Projeção Rápida</strong> ao lado para enviar
-              letras, versículos ou avisos na hora.
-            </div>
+          <!-- SUB-VIEW 1: AO VIVO (Clean, Focused, Zero Clutter) -->
+          <div id="live-desk-view" class="clean-stack">
+            <article class="studio-card clean-hero-card">
+              <div class="desk-card-head">
+                <div>
+                  <div class="hero-eyebrow">PROJEÇÃO ATUAL</div>
+                  <h3 id="desk-live-title" class="clean-card-title">Nenhum slide ao vivo</h3>
+                </div>
+                <button id="btn-desk-link-song" type="button" class="btn btn-xs btn-secondary" hidden>
+                  Vincular Música a Tema
+                </button>
+              </div>
+              <div id="desk-live-text" class="desk-live-text">Os slides enviados pelo Holyrics aparecerão aqui em tempo real.</div>
+              <div class="desk-next-strip">
+                <span class="desk-next-pill">PRÓXIMO</span>
+                <div id="desk-next-text" class="desk-next-text">Aguardando próximo slide...</div>
+              </div>
+            </article>
 
+            <article class="studio-card clean-card">
+              <div class="desk-card-head">
+                <div>
+                  <div class="hero-eyebrow">ESTILO INSTANTÂNEO</div>
+                  <h3 class="clean-card-title">Troca Rápida de Temas</h3>
+                </div>
+                <button type="button" class="btn btn-xs btn-ghost" data-jump-tab="profiles">Gerenciar Temas →</button>
+              </div>
+              <div id="desk-quick-themes" class="quick-themes-bar"></div>
+            </article>
+
+            <details class="studio-card clean-disclosure">
+              <summary class="clean-disclosure-summary">
+                <span>Histórico Recente do Culto</span>
+                <span class="muted small-text">Últimos slides exibidos</span>
+              </summary>
+              <div id="desk-recent-list" class="recent-list" style="margin-top:0.75rem;"></div>
+            </details>
+          </div>
+
+          <!-- SUB-VIEW 2: RETORNO DE PALCO (Balanced 2-Column Confidence Monitor Desk) -->
+          <div id="live-retorno-view" class="clean-two-col" hidden>
+            <article class="studio-card clean-card">
+              <div class="desk-card-head">
+                <div>
+                  <div class="hero-eyebrow">CONFIDENCE MONITOR (/retorno)</div>
+                  <h3 class="clean-card-title">Recado Privado para o Palco</h3>
+                  <p class="muted small-text">Visível apenas para cantores, músicos e pregador — nunca aparece no telão ou no OBS.</p>
+                </div>
+                <a href="/retorno" target="_blank" rel="noopener" class="btn btn-xs btn-primary">Abrir Tela de Retorno</a>
+              </div>
+
+              <form id="stage-msg-form" class="retorno-msg-form">
+                <input id="input-stage-msg" type="text" aria-label="Recado privado para o palco"
+                  placeholder="Digite um recado rápido (ex.: 5 min para encerrar, aumentar retorno)..." />
+                <div class="retorno-msg-actions">
+                  <label class="checkbox-label">
+                    <input id="check-stage-msg-urgent" type="checkbox" />
+                    Destacar como urgente (vermelho)
+                  </label>
+                  <button type="submit" class="btn btn-xs btn-primary">Enviar ao Palco</button>
+                  <button id="btn-clear-stage-msg" type="button" class="btn btn-xs btn-secondary">Limpar Recado</button>
+                </div>
+                <div id="stage-msg-status" class="muted small-text">Nenhum recado ativo no Retorno de Palco.</div>
+              </form>
+            </article>
+
+            <article class="studio-card clean-card">
+              <div class="hero-eyebrow">TEMPO DE MINISTRAÇÃO</div>
+              <h3 class="clean-card-title">Cronômetro do Sermão / Louvor</h3>
+              <p class="muted small-text" style="margin-bottom:0.65rem;">Fica amarelo nos últimos 5 minutos e vermelho pulsante ao zerar.</p>
+              <div class="timer-presets-row">
+                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="5">5 min</button>
+                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="15">15 min</button>
+                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="30">30 min</button>
+                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="45">45 min</button>
+                <input id="input-timer-minutes" type="number" min="1" max="360" value="30" aria-label="Duração em minutos" class="timer-mins-input" />
+                <input id="input-timer-label" type="text" value="Sermão" aria-label="Rótulo do cronômetro" class="timer-label-input" placeholder="Rótulo" />
+              </div>
+              <div class="timer-controls-row">
+                <button id="btn-timer-start" type="button" class="btn btn-primary">▶ Iniciar Cronômetro</button>
+                <button id="btn-timer-pause" type="button" class="btn btn-secondary">⏸ Pausar</button>
+                <button id="btn-timer-reset" type="button" class="btn btn-ghost">↺ Resetar</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- SUB-VIEW 3: REPERTÓRIO (SETLIST) & AVISOS RÁPIDOS / QR -->
+          <div id="live-setlist-view" class="clean-two-col" hidden>
+            <article class="studio-card clean-card">
+              <div class="hero-eyebrow">ORDEM DO CULTO</div>
+              <h3 class="clean-card-title">Repertório (Setlist)</h3>
+              <p class="muted small-text" style="margin-bottom:0.6rem;">Adicione as músicas do culto e vincule cada uma ao seu Tema em 1 passo.</p>
+              <form id="setlist-form" class="inline-add-form">
+                <input id="input-setlist-title" type="text" aria-label="Nome da música no repertório" placeholder="Ex.: Poderoso Deus" required />
+                <select id="select-setlist-profile" aria-label="Tema para esta música"></select>
+                <button type="submit" class="btn btn-xs btn-primary">+ Adicionar</button>
+              </form>
+              <div id="setlist-items" class="setlist-items"></div>
+            </article>
+
+            <article class="studio-card clean-card">
+              <div class="desk-card-head">
+                <div>
+                  <div class="hero-eyebrow">PROJEÇÃO EM 1 CLIQUE</div>
+                  <h3 class="clean-card-title">Avisos Rápidos &amp; QR Code</h3>
+                </div>
+                <button id="btn-clear-qr-overlay" type="button" class="btn btn-xs btn-secondary" hidden>Ocultar QR</button>
+              </div>
+              <div id="quick-alerts-list" class="qalerts-list"></div>
+              <details class="clean-sub-disclosure">
+                <summary>+ Criar novo aviso ou QR Code</summary>
+                <form id="quick-alert-form" class="qalert-add-form" style="margin-top:0.65rem;">
+                  <input id="input-qalert-label" type="text" aria-label="Título do aviso rápido" placeholder="Título (ex.: Ofertas / Wi-Fi)" />
+                  <input id="input-qalert-text" type="text" aria-label="Texto do aviso" placeholder="Texto do aviso ou descrição..." />
+                  <input id="input-qalert-qr" type="text" aria-label="Link opcional para QR Code" placeholder="Link opcional p/ QR Code no telão" />
+                  <button type="submit" class="btn btn-xs btn-primary">Salvar Aviso / QR</button>
+                </form>
+              </details>
+            </article>
+          </div>
+
+          <!-- SUB-VIEW 4: SIMULADOR DE DEMONSTRAÇÃO -->
+          <div id="live-sim-view" class="live-deck-split" hidden>
             <div class="custom-sim-box">
               <div class="custom-sim-head">
-                <label for="custom-sim-text">PROJEÇÃO RÁPIDA</label>
+                <label for="custom-sim-text">PROJEÇÃO RÁPIDA (DIGITE E PROJETE NA HORA)</label>
+                <span class="muted small-text">Atalho: Ctrl + Enter</span>
               </div>
-              <select id="custom-sim-type" class="custom-sim-type" title="Tipo de conteúdo">
+              <select id="custom-sim-type" class="custom-sim-type" aria-label="Tipo de conteúdo" title="Tipo de conteúdo">
                 <option value="song">Letra de Música</option>
                 <option value="bible">Versículo Bíblico</option>
               </select>
-              <input id="custom-sim-ref" type="text" placeholder="Referência (ex.: João 3:16 NVI)" hidden />
+              <input id="custom-sim-ref" type="text" aria-label="Referência bíblica" placeholder="Referência (ex.: João 3:16 NVI)" hidden />
               <textarea id="custom-sim-text" rows="3"
-                placeholder="Digite uma letra ou versículo para projetar na hora...&#10;&#10;Dica: use [ribbon], [tech], [brush], [minimal], [mixed], [contrast] ou **palavra**"></textarea>
+                placeholder="Digite uma letra ou versículo para projetar na hora...&#10;Dica: use [ribbon], [emerald], [orbit] ou **palavra**"></textarea>
               <button id="btn-sim-send-custom" class="btn btn-primary btn-full btn-project-cta" type="button">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
                   <path d="M22 2L11 13" />
                   <polygon points="22 2 15 22 11 13 2 9 22 2" />
                 </svg>
                 Projetar no Telão
               </button>
             </div>
+
+            <div>
+              <div class="desk-mini-label" style="margin-bottom:0.55rem;">SLIDES DE DEMONSTRAÇÃO (CLIQUE PARA TESTAR ESTILOS)</div>
+              <div id="sim-slide-list" class="sim-list"></div>
+            </div>
           </div>
         </section>
 
-        <!-- PANEL 1B: PREDEFINIÇÕES DE ESTILO DE MÚSICA -->
-        <section class="dock-panel" data-panel="profiles">
+        <!-- PANEL 1B: TEMAS DE PROJEÇÃO -->
+        <section class="dock-panel" data-panel="profiles" role="tabpanel">
           <div class="panel-head profiles-hero-head">
             <div>
               <h2>Temas</h2>
-
             </div>
             <div class="profiles-head-actions">
-              <div class="carousel-controls" aria-label="Navegar predefinições">
-                <button id="btn-prof-prev" class="carousel-nav-btn" type="button" title="Anterior"
-                  aria-label="Predefinição anterior">&#8249;</button>
-                <button id="btn-prof-next" class="carousel-nav-btn" type="button" title="Próxima"
-                  aria-label="Próxima predefinição">&#8250;</button>
+              <button id="btn-export-backup" class="btn btn-xs btn-secondary" type="button" title="Exportar Temas e vínculos em JSON">
+                Exportar Backup
+              </button>
+              <button id="btn-import-backup" class="btn btn-xs btn-secondary" type="button" title="Restaurar Temas de um arquivo JSON">
+                Importar Backup
+              </button>
+              <input id="input-import-backup" type="file" accept=".json,application/json" hidden />
+              <div class="carousel-controls" aria-label="Navegar Temas">
+                <button id="btn-prof-prev" class="carousel-nav-btn" type="button" title="Tema anterior"
+                  aria-label="Tema anterior">&#8249;</button>
+                <button id="btn-prof-next" class="carousel-nav-btn" type="button" title="Próximo tema"
+                  aria-label="Próximo tema">&#8250;</button>
               </div>
               <button id="btn-new-profile" class="btn btn-primary" type="button">+ Novo Tema</button>
             </div>
           </div>
 
-          <!-- Carrossel Visual de Cards de Predefinições -->
+          <!-- Carrossel Visual de Cards de Temas -->
           <div class="profiles-carousel-wrap">
             <div id="profiles-grid" class="profiles-carousel-track"></div>
           </div>
 
-          <!-- Editor / Criador de Predefinição com Pré-visualização ao Vivo -->
+          <!-- Editor / Criador de Tema com Pré-visualização ao Vivo -->
           <div id="profile-editor" class="profile-editor" hidden>
             <div class="editor-head">
               <div>
-                <h3 id="profile-editor-title">Editar Predefinição</h3>
+                <h3 id="profile-editor-title">Editar Tema</h3>
               </div>
               <button id="btn-close-editor" type="button" class="btn btn-xs btn-ghost">Fechar</button>
             </div>
@@ -282,7 +461,7 @@
                   <div class="pe-section-title">1. Identidade &amp; Destaque</div>
                   <div class="field-row">
                     <div class="field">
-                      <label for="pe-name">Nome da Predefinição</label>
+                      <label for="pe-name">Nome do Tema</label>
                       <input id="pe-name" type="text" placeholder="Ex.: Adoração Jovem, Santa Ceia, Louvor Calmo"
                         required />
                     </div>
@@ -291,19 +470,19 @@
                       <div class="pe-color-row">
                         <div id="pe-color-swatches" class="swatch-row">
                           <button type="button" class="swatch pe-swatch" data-color="#E5192D" style="--c:#E5192D"
-                            title="Vermelho Fogo"></button>
+                            aria-label="Vermelho Fogo" title="Vermelho Fogo"></button>
                           <button type="button" class="swatch pe-swatch" data-color="#F59E0B" style="--c:#F59E0B"
-                            title="Ouro Adoração"></button>
+                            aria-label="Ouro Adoração" title="Ouro Adoração"></button>
+                          <button type="button" class="swatch pe-swatch" data-color="#34D399" style="--c:#34D399"
+                            aria-label="Esmeralda" title="Esmeralda"></button>
+                          <button type="button" class="swatch pe-swatch" data-color="#F5D08A" style="--c:#F5D08A"
+                            aria-label="Ouro Champanhe" title="Ouro Champanhe"></button>
                           <button type="button" class="swatch pe-swatch" data-color="#3B82F6" style="--c:#3B82F6"
-                            title="Azul Céu"></button>
-                          <button type="button" class="swatch pe-swatch" data-color="#06B6D4" style="--c:#06B6D4"
-                            title="Ciano Neon"></button>
+                            aria-label="Azul Céu" title="Azul Céu"></button>
                           <button type="button" class="swatch pe-swatch" data-color="#A855F7" style="--c:#A855F7"
-                            title="Roxo Glória"></button>
-                          <button type="button" class="swatch pe-swatch" data-color="#1D4ED8" style="--c:#1D4ED8"
-                            title="Azul Editorial"></button>
+                            aria-label="Roxo Glória" title="Roxo Glória"></button>
                         </div>
-                        <input id="pe-color" type="color" value="#E5192D" title="Escolher cor personalizada" />
+                        <input id="pe-color" type="color" value="#E5192D" aria-label="Escolher cor personalizada" title="Escolher cor personalizada" />
                       </div>
                     </div>
                   </div>
@@ -311,7 +490,7 @@
                   <div class="field">
                     <label for="pe-desc">Descrição do Momento</label>
                     <input id="pe-desc" type="text"
-                      placeholder="Para qual momento/estilo de música usar esta predefinição" />
+                      placeholder="Para qual momento/estilo de música usar este Tema" />
                   </div>
                 </div>
 
@@ -340,6 +519,8 @@
                         <option value="shadow">Sombra Profunda</option>
                         <option value="outline">Contorno Forte</option>
                         <option value="glow">Brilho Neon</option>
+                        <option value="soft-halo">Halo Suave (Esmeralda)</option>
+                        <option value="gold-bloom">Brilho Dourado (Órbita)</option>
                         <option value="none">Limpo</option>
                       </select>
                     </div>
@@ -358,7 +539,7 @@
                         <label for="pe-scrim">Escurecer Fundo</label>
                         <strong id="pe-scrim-val" class="val-pill">35%</strong>
                       </div>
-                      <input id="pe-scrim" type="range" min="0" max="85" step="5" value="35" />
+                      <input id="pe-scrim" type="range" min="0" max="90" step="5" value="35" />
                     </div>
                     <div class="field">
                       <label for="pe-bg-every">Trocar Vídeo na Música</label>
@@ -417,7 +598,7 @@
                 </div>
 
                 <div class="form-actions pe-footer-actions">
-                  <button type="submit" class="btn btn-primary">Salvar Predefinição</button>
+                  <button type="submit" class="btn btn-primary">Salvar Tema</button>
                   <button id="btn-cancel-editor" type="button" class="btn btn-secondary">Cancelar</button>
                 </div>
               </div>
@@ -431,7 +612,7 @@
                 <div class="hero-eyebrow">AUTOMAÇÃO INTELIGENTE POR MÚSICA</div>
                 <h3>Vínculo Automático com o Holyrics</h3>
                 <p class="muted">Ex.: quando o Holyrics abrir <strong>"Poderoso Deus"</strong>, o sistema troca
-                  automaticamente para a predefinição escolhida.</p>
+                  automaticamente para o Tema escolhido.</p>
               </div>
               <button id="btn-fill-current-song" class="btn btn-xs btn-secondary" type="button" hidden>
                 Usar música atual
@@ -439,9 +620,9 @@
             </div>
 
             <form id="song-link-form" class="song-link-form">
-              <input id="input-song-title" type="text" placeholder="Nome da música no Holyrics (ex.: Poderoso Deus)"
+              <input id="input-song-title" type="text" aria-label="Nome da música no Holyrics" placeholder="Nome da música no Holyrics (ex.: Poderoso Deus)"
                 required />
-              <select id="select-song-profile"></select>
+              <select id="select-song-profile" aria-label="Tema vinculado à música"></select>
               <button type="submit" class="btn btn-primary">Vincular Música</button>
             </form>
 
@@ -450,7 +631,7 @@
         </section>
 
         <!-- PANEL 2: FUNDOS & VÍDEOS EM LOOP -->
-        <section class="dock-panel" data-panel="backgrounds">
+        <section class="dock-panel" data-panel="backgrounds" role="tabpanel">
           <div class="panel-head">
             <div>
               <h2>Fundos e Vídeos</h2>
@@ -458,7 +639,7 @@
             <div class="panel-head-actions">
               <button id="btn-add-video" class="btn btn-primary" type="button"
                 title="Adicionar vídeos (.mp4, .webm) ou imagens (.jpg, .png, .webp)">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 <span id="btn-add-video-label">Adicionar Vídeo</span>
@@ -466,6 +647,14 @@
               <input id="input-add-video" type="file"
                 accept="video/mp4,video/webm,.mp4,.webm,image/jpeg,image/png,image/webp" multiple hidden />
               <button id="btn-refresh-media" class="btn btn-secondary" type="button">Atualizar Vídeos</button>
+            </div>
+          </div>
+
+          <div id="media-dropzone" class="media-dropzone">
+            <span>Arraste e solte vídeos (.mp4, .webm) ou imagens (.jpg, .png, .webp) aqui para importar</span>
+            <div id="upload-progress-wrap" class="upload-progress-wrap" hidden>
+              <div id="upload-progress-bar" class="upload-progress-bar" style="width: 0%"></div>
+              <span id="upload-progress-text" class="upload-progress-text">0%</span>
             </div>
           </div>
 
@@ -477,13 +666,40 @@
           </div>
 
           <div class="media-section">
-            <h3 class="sub-heading">Modos de Fundo &amp; Transmissão (OBS / CSS)</h3>
+            <h3 class="sub-heading">Modos de Fundo &amp; Transmissão (OBS / Chroma Key / CSS)</h3>
             <div id="bg-grid" class="bg-cards-grid"></div>
           </div>
+
+          <details class="media-section clean-disclosure studio-card">
+            <summary class="clean-disclosure-summary">
+              <span>Standby (F9) — Logo da Igreja &amp; Contagem Pré-Culto</span>
+              <span class="muted small-text">Configurar logo e timer antes do culto</span>
+            </summary>
+            <div class="standby-config-card" style="margin-top:0.85rem;">
+              <div class="standby-logo-row">
+                <img id="standby-logo-preview" class="standby-logo-thumb" alt="Logo da igreja" hidden />
+                <div class="standby-logo-actions">
+                  <button id="btn-upload-logo" type="button" class="btn btn-xs btn-primary">Enviar Logo da Igreja</button>
+                  <input id="input-upload-logo" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/*" hidden />
+                  <button id="btn-delete-logo" type="button" class="btn btn-xs btn-ghost" hidden>Remover Logo</button>
+                  <label class="checkbox-label">
+                    <input id="check-brand-bug" type="checkbox" />
+                    Mostrar logo discreto no canto (bug de transmissão)
+                  </label>
+                </div>
+              </div>
+              <div class="standby-countdown-row">
+                <input id="input-standby-msg" type="text" aria-label="Mensagem de espera pré-culto" placeholder="Ex.: O culto começa em" />
+                <input id="input-standby-mins" type="number" min="1" max="180" value="5" aria-label="Minutos da contagem pré-culto" class="timer-mins-input" />
+                <button id="btn-standby-start" type="button" class="btn btn-xs btn-primary">▶ Iniciar Pré-Culto (F9)</button>
+                <button id="btn-standby-stop" type="button" class="btn btn-xs btn-secondary">Encerrar F9</button>
+              </div>
+            </div>
+          </details>
         </section>
 
         <!-- PANEL 3: LETRAS & PRESETS CINÉTICOS -->
-        <section class="dock-panel" data-panel="typography">
+        <section class="dock-panel" data-panel="typography" role="tabpanel">
           <div class="panel-head">
             <div>
               <h2>Estúdio de Tipografia e Layouts Cinéticos</h2>
@@ -588,17 +804,46 @@
               </div>
             </form>
 
-            <div id="test-result" class="diagnostic-box" hidden></div>
+            <div id="test-result" class="diagnostic-box" role="status" aria-live="polite" hidden></div>
           </article>
 
-          <article class="studio-card" style="margin-top: 1rem;">
-            <h3>URLs para Telão &amp; OBS Studio / vMix</h3>
-            <div class="url-summary" id="url-summary"></div>
-          </article>
+          <div class="integration-extras-grid">
+            <article class="studio-card">
+              <h3>URLs para Telão, Retorno, OBS &amp; Stream Deck</h3>
+              <div class="url-summary" id="url-summary"></div>
+            </article>
+
+            <article class="studio-card mobile-qr-card">
+              <div class="hero-eyebrow">CONTROLE REMOTO NA REDE WI-FI</div>
+              <h3>Celular / Tablet (QR Code)</h3>
+              <div class="mobile-qr-wrap">
+                <div id="mobile-remote-qr" class="mobile-qr-box"></div>
+                <div>
+                  <p class="muted small-text">Aponte a câmera do celular ou iPad na mesma rede da igreja para abrir o painel remoto:</p>
+                  <code id="mobile-remote-url" class="small-code">localhost:3456/control</code>
+                </div>
+              </div>
+
+              <div class="desk-section-divider"></div>
+              <div class="hero-eyebrow">SEGURANÇA NA REDE LAN (OPCIONAL)</div>
+              <form id="lan-pin-form" class="pin-form">
+                <label class="checkbox-label">
+                  <input id="check-lan-pin" type="checkbox" />
+                  Exigir PIN para outros dispositivos na rede (este PC continua livre)
+                </label>
+                <div class="pin-input-row">
+                  <input id="input-lan-pin" type="password" inputmode="numeric" minlength="4" maxlength="12"
+                    aria-label="Definir PIN de operador" placeholder="Novo PIN (mín. 4 dígitos)" />
+                  <button type="submit" class="btn btn-xs btn-primary">Salvar PIN</button>
+                </div>
+                <div id="lan-pin-status" class="muted small-text">PIN desativado (acesso livre na rede local).</div>
+              </form>
+            </article>
+          </div>
         </section>
 
         <!-- PANEL 6: DOCUMENTAÇÃO INTEGRADA (MESMA TELA) -->
-        <section class="dock-panel dock-panel-full dock-panel-docs" data-panel="docs">
+        <section class="dock-panel dock-panel-full dock-panel-docs" data-panel="docs" role="tabpanel">
           <iframe id="docs-frame" class="docs-frame" title="Documentação — Holyrics Kinetic Studio"></iframe>
         </section>
       </div>
@@ -610,9 +855,9 @@
           <span id="sb-mode-text">AGUARDANDO HOLYRICS</span>
         </span>
         <span class="sb-sep" aria-hidden="true"></span>
-        <span class="sb-item">OBS LOCAL: <strong id="sb-obs-local" class="sb-ok">CONECTADO</strong></span>
+        <span class="sb-item">TELAS: <strong id="sb-obs-local" class="sb-val">0 TELÃO • 0 OBS</strong></span>
         <span class="sb-sep" aria-hidden="true"></span>
-        <span class="sb-item">OBS REDE: <strong id="sb-obs-lan" class="sb-val">LOCAL</strong></span>
+        <span class="sb-item">PALCO: <strong id="sb-obs-lan" class="sb-val">0 RETORNO</strong></span>
         <span class="sb-sep" aria-hidden="true"></span>
         <span class="sb-item">LATÊNCIA: <strong id="sb-latency" class="sb-val">--ms</strong></span>
         <span class="sb-sep" aria-hidden="true"></span>
@@ -633,19 +878,19 @@
           </div>
           <div class="monitor-bar-right">
             <button id="btn-replay-transition" class="btn btn-xs btn-secondary" type="button"
-              title="Reproduzir novamente a animação do slide atual">
+              title="Reproduzir novamente a animação do slide atual (Atalho: R)">
               Animar
             </button>
-            <button id="btn-toggle-safe" class="btn btn-xs btn-ghost" type="button"
-              title="Exibir/ocultar margem segura de 6% na prévia">
+            <button id="btn-toggle-safe" class="btn btn-xs btn-ghost" type="button" aria-pressed="false"
+              title="Exibir/ocultar guias Action-Safe e Title-Safe na prévia">
               Guia
             </button>
           </div>
         </div>
 
         <div class="monitor-stage-wrap">
-          <div class="preview-frame-wrap">
-            <iframe id="stage-preview" src="/stage" title="Prévia da projeção"></iframe>
+          <div id="preview-frame-wrap" class="preview-frame-wrap">
+            <iframe id="stage-preview" src="/stage?preview=1" title="Prévia da projeção"></iframe>
           </div>
         </div>
 
@@ -659,11 +904,11 @@
           </div>
         </div>
 
-        <div class="monitor-transport" aria-label="Controles de navegação do slide">
-          <button id="btn-sim-prev" class="btn btn-transport" type="button">← Anterior</button>
-          <button id="btn-sim-next" class="btn btn-transport" type="button">Próximo →</button>
-          <button id="btn-sim-hide" class="btn btn-transport" type="button">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div id="monitor-transport" class="monitor-transport" aria-label="Controles de navegação do simulador">
+          <button id="btn-sim-prev" class="btn btn-transport" type="button" title="Slide anterior do Simulador">← Sim</button>
+          <button id="btn-sim-next" class="btn btn-transport" type="button" title="Próximo slide do Simulador">Sim →</button>
+          <button id="btn-sim-hide" class="btn btn-transport" type="button" title="Limpar texto na tela (Atalho: H)">
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
               <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
               <line x1="1" y1="1" x2="23" y2="23" />
@@ -680,10 +925,14 @@
             <h2>INSPETOR AO VIVO</h2>
             <span id="inspector-mode-sub" class="inspector-sub">Ajustes instantâneos no telão</span>
           </div>
-          <button id="btn-reset-overrides" type="button" class="btn btn-xs btn-ghost" hidden
-            title="Desfaz ajustes manuais e volta ao padrão da predefinição ativa">
-            Restaurar Perfil
-          </button>
+          <div class="inspector-head-actions">
+            <button id="btn-undo-display" type="button" class="btn btn-xs btn-ghost" title="Desfazer último ajuste (Ctrl+Z)" disabled>↶</button>
+            <button id="btn-redo-display" type="button" class="btn btn-xs btn-ghost" title="Refazer ajuste (Ctrl+Y)" disabled>↷</button>
+            <button id="btn-reset-overrides" type="button" class="btn btn-xs btn-ghost" hidden
+              title="Desfaz ajustes manuais e volta ao padrão do Tema ativo">
+              Restaurar Tema
+            </button>
+          </div>
         </div>
 
         <div class="inspector-scroll">
@@ -691,21 +940,23 @@
             <div class="insp-label">Cor de Destaque</div>
             <div class="swatch-row" id="accent-swatches">
               <button type="button" class="swatch" data-color="#E5192D" style="--c:#E5192D"
-                title="Vermelho Chama"></button>
+                aria-label="Vermelho Chama" title="Vermelho Chama"></button>
               <button type="button" class="swatch" data-color="#F97316" style="--c:#F97316"
-                title="Laranja Fogo"></button>
-              <button type="button" class="swatch" data-color="#F5A623" style="--c:#F5A623" title="Dourado"></button>
+                aria-label="Laranja Fogo" title="Laranja Fogo"></button>
+              <button type="button" class="swatch" data-color="#F5A623" style="--c:#F5A623"
+                aria-label="Dourado" title="Dourado"></button>
+              <button type="button" class="swatch" data-color="#34D399" style="--c:#34D399"
+                aria-label="Esmeralda" title="Esmeralda"></button>
+              <button type="button" class="swatch" data-color="#F5D08A" style="--c:#F5D08A"
+                aria-label="Ouro Champanhe" title="Ouro Champanhe"></button>
               <button type="button" class="swatch" data-color="#2563EB" style="--c:#2563EB"
-                title="Azul Elétrico"></button>
-              <button type="button" class="swatch" data-color="#06B6D4" style="--c:#06B6D4" title="Ciano Neon"></button>
+                aria-label="Azul Elétrico" title="Azul Elétrico"></button>
+              <button type="button" class="swatch" data-color="#06B6D4" style="--c:#06B6D4"
+                aria-label="Ciano Neon" title="Ciano Neon"></button>
               <button type="button" class="swatch" data-color="#8B5CF6" style="--c:#8B5CF6"
-                title="Violeta Adoração"></button>
-              <button type="button" class="swatch" data-color="#D946EF" style="--c:#D946EF"
-                title="Magenta Glória"></button>
-              <button type="button" class="swatch" data-color="#CA8A04" style="--c:#CA8A04"
-                title="Ouro Antigo"></button>
+                aria-label="Violeta Adoração" title="Violeta Adoração"></button>
               <button type="button" class="swatch" data-color="#FFFFFF" style="--c:#FFFFFF"
-                title="Branco Puro"></button>
+                aria-label="Branco Puro" title="Branco Puro"></button>
               <label class="swatch-custom-wrap" title="Escolher outra cor">
                 <input id="input-accent-custom" type="color" value="#E5192D" aria-label="Escolher outra cor" />
               </label>
@@ -737,47 +988,116 @@
             </div>
           </div>
 
-          <div class="insp-grid-2">
-            <div class="insp-section">
-              <div class="insp-label"><label for="select-speed">Velocidade</label></div>
-              <select id="select-speed">
-                <option value="slow">Suave</option>
-                <option value="normal">Normal</option>
-                <option value="intense">Intenso</option>
-              </select>
-            </div>
-
-            <div class="insp-section">
-              <div class="insp-label"><label for="select-text-case">Caixa</label></div>
-              <select id="select-text-case">
-                <option value="uppercase">MAIÚSCULAS</option>
-                <option value="normal">Normal</option>
-                <option value="capitalize">Iniciais</option>
-              </select>
-            </div>
-          </div>
-
           <div class="insp-section">
             <div class="insp-label"><label for="select-text-effect">Acabamento / Contorno</label></div>
             <select id="select-text-effect">
               <option value="shadow">Sombra Profunda</option>
               <option value="outline">Contorno Forte (OBS/Vídeo)</option>
               <option value="glow">Brilho Neon (Glow)</option>
+              <option value="soft-halo">Halo Suave (Esmeralda)</option>
+              <option value="gold-bloom">Brilho Dourado (Órbita)</option>
               <option value="none">Limpo (Sem Sombra)</option>
             </select>
           </div>
 
-          <div class="insp-section">
-            <div class="insp-label"><label for="select-content-filter">Conteúdo do Holyrics</label></div>
-            <select id="select-content-filter">
-              <option value="all">Todas as Projeções (Músicas, Bíblia, Imagens, Textos e Mídias)</option>
-              <option value="songs-and-bible">Músicas + Bíblia</option>
-              <option value="songs-and-text">Músicas + Bíblia + Textos/Avisos</option>
-              <option value="songs-only">Somente Músicas</option>
-            </select>
-          </div>
+          <details class="insp-advanced-disclosure">
+            <summary>Ajustes Avançados (Posição, Caixa &amp; Filtro)</summary>
+            <div class="insp-advanced-body">
+              <div class="insp-grid-2">
+                <div class="insp-section">
+                  <div class="insp-label"><label for="select-speed">Velocidade</label></div>
+                  <select id="select-speed">
+                    <option value="slow">Suave</option>
+                    <option value="normal">Normal</option>
+                    <option value="intense">Intenso</option>
+                  </select>
+                </div>
+
+                <div class="insp-section">
+                  <div class="insp-label"><label for="select-text-case">Caixa</label></div>
+                  <select id="select-text-case">
+                    <option value="uppercase">MAIÚSCULAS</option>
+                    <option value="normal">Normal</option>
+                    <option value="capitalize">Iniciais</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="insp-grid-2">
+                <div class="insp-section">
+                  <div class="insp-label"><label for="select-vertical-align">Posição Vertical</label></div>
+                  <select id="select-vertical-align">
+                    <option value="top">Terço Superior</option>
+                    <option value="center">Centro</option>
+                    <option value="bottom">Terço Inferior</option>
+                  </select>
+                </div>
+
+                <div class="insp-section">
+                  <div class="insp-label"><label for="select-image-fit">Imagens Holyrics</label></div>
+                  <select id="select-image-fit">
+                    <option value="framed">Com Moldura</option>
+                    <option value="full-bleed">Tela Cheia (0 borda)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="insp-section">
+                <label class="checkbox-label">
+                  <input id="check-perf-mode" type="checkbox" />
+                  Modo Performance (iGPU 60fps — reduz blurs)
+                </label>
+              </div>
+
+              <div class="insp-section">
+                <div class="insp-label"><label for="select-content-filter">Conteúdo do Holyrics</label></div>
+                <select id="select-content-filter">
+                  <option value="all">Todas as Projeções (Músicas, Bíblia, Imagens, Textos e Mídias)</option>
+                  <option value="songs-and-bible">Músicas + Bíblia</option>
+                  <option value="songs-and-text">Músicas + Bíblia + Textos/Avisos</option>
+                  <option value="songs-only">Somente Músicas</option>
+                </select>
+              </div>
+            </div>
+          </details>
         </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- MODAL ACESSÍVEL DE CONFIRMAÇÃO / RENOMEAR -->
+  <div id="studio-modal-backdrop" class="studio-modal-backdrop" hidden>
+    <div class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studio-modal-title">
+      <h3 id="studio-modal-title">Confirmar ação</h3>
+      <p id="studio-modal-body" class="muted"></p>
+      <input id="studio-modal-input" type="text" hidden />
+      <div class="studio-modal-actions">
+        <button id="studio-modal-cancel" type="button" class="btn btn-secondary">Cancelar</button>
+        <button id="studio-modal-ok" type="button" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AUTENTICAÇÃO PIN LAN -->
+  <div id="pin-unlock-modal" class="studio-modal-backdrop" hidden>
+    <div class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="pin-unlock-title">
+      <h3 id="pin-unlock-title">PIN de Operador Necessário</h3>
+      <p class="muted">Este painel está protegido por PIN para acessos na rede local.</p>
+      <form id="pin-unlock-form" class="form-stack">
+        <input id="pin-unlock-input" type="password" inputmode="numeric" placeholder="Digite o PIN" required />
+        <div id="pin-unlock-error" class="diagnostic-box is-error" hidden></div>
+        <div class="studio-modal-actions">
+          <button type="submit" class="btn btn-primary">Desbloquear Painel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (Ctrl+K) -->
+  <div id="cmd-palette-backdrop" class="studio-modal-backdrop" hidden>
+    <div class="studio-modal cmd-modal" role="dialog" aria-modal="true" aria-label="Busca rápida de comandos">
+      <input id="cmd-palette-input" type="text" placeholder="Buscar Tema, Blackout, Retorno, Aba... (Esc para fechar)" />
+      <div id="cmd-palette-list" class="cmd-list"></div>
     </div>
   </div>
 

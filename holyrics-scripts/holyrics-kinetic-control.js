@@ -113,17 +113,30 @@ function scriptAction(obj) {
   var profiles = cfg.profiles || [];
   var activeProfileId = cfg.activeProfileId || '';
   var isBlackout = Boolean(state.blackout);
-  var hasOverrides = Boolean(state.hasLiveOverrides);
+  var projMode = state.projectionMode || (isBlackout ? 'blackout' : 'live');
+  var hasOverrides = Boolean(state.hasLiveOverrides) || (state.liveOverrides && Object.keys(state.liveOverrides).length > 0);
 
   var options = [];
 
-  // 1. Blackout (sempre no topo para acesso imediato em oração/ministração)
+  // 1. Modos de Projeção (F8 Blackout / F9 Logo / F10 Limpar Letra)
   options.push({
     label: isBlackout
-      ? '▶ LIBERAR TELA (Sair do Blackout)'
-      : '■ LIMPAR TELA (Ativar Blackout)',
+      ? '▶ LIBERAR TELA (Voltar ao Culto Ao Vivo)'
+      : '■ BLACKOUT REAL (F8 — Apagar Tela e Pausar Vídeo)',
     action: 'blackout',
     enabled: !isBlackout
+  });
+
+  options.push({
+    label: (projMode === 'clear-text' ? '★ ' : '○ ') + 'Limpar Apenas Letra (F10 — Mantém Fundo)',
+    action: 'projection-mode',
+    mode: projMode === 'clear-text' ? 'live' : 'clear-text'
+  });
+
+  options.push({
+    label: (projMode === 'standby-logo' ? '★ ' : '○ ') + 'Standby / Logo & Countdown (F9)',
+    action: 'projection-mode',
+    mode: projMode === 'standby-logo' ? 'live' : 'standby-logo'
   });
 
   // 2. Cenas / Perfis configurados no estúdio
@@ -208,6 +221,14 @@ function scriptAction(obj) {
       '/api/blackout',
       { enabled: Boolean(selected.enabled) },
       selected.enabled ? 'Blackout ATIVADO (tela limpa travada).' : 'Blackout LIBERADO (projeção ativa).'
+    );
+  }
+
+  if (selected.action === 'projection-mode') {
+    return postAction(
+      '/api/projection-mode',
+      { mode: selected.mode || 'live' },
+      'Modo de projeção alterado para: ' + (selected.mode || 'live')
     );
   }
 

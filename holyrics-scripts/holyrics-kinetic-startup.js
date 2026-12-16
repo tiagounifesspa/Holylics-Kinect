@@ -163,19 +163,37 @@ function onstart() {
       var slideCount = getListLength(slides);
       var slideNum = Math.floor(Number(data.slide_number)) || 0;
       var activeSlide = null;
+      var activeIndex = -1;
       var i;
       for (i = 0; i < slideCount; i++) {
         var candidate = getListItem(slides, i);
         if (candidate && Number(candidate.number) === slideNum) {
           activeSlide = candidate;
+          activeIndex = i;
           break;
         }
       }
       if (!activeSlide && slideNum > 0 && slideNum <= slideCount) {
         activeSlide = getListItem(slides, slideNum - 1);
+        activeIndex = slideNum - 1;
       }
       if (!activeSlide && slideCount === 1) {
         activeSlide = getListItem(slides, 0);
+        activeIndex = 0;
+      }
+
+      var nextSlide = null;
+      if (slideCount > 1) {
+        for (i = 0; i < slideCount; i++) {
+          var nextCand = getListItem(slides, i);
+          if (nextCand && Number(nextCand.number) === slideNum + 1) {
+            nextSlide = nextCand;
+            break;
+          }
+        }
+        if (!nextSlide && activeIndex >= 0 && activeIndex + 1 < slideCount) {
+          nextSlide = getListItem(slides, activeIndex + 1);
+        }
       }
 
       var text = activeSlide && activeSlide.text
@@ -196,6 +214,8 @@ function onstart() {
         slideNumber: slideNum,
         totalSlides: Number(data.total_slides) || 0,
         slideDescription: activeSlide && activeSlide.slide_description ? String(activeSlide.slide_description) : '',
+        nextSlideText: nextSlide && nextSlide.text ? String(nextSlide.text) : '',
+        nextSlideDescription: nextSlide && nextSlide.slide_description ? String(nextSlide.slide_description) : '',
         itemType: forceType || data.type || 'song',
         visible: text.trim().length > 0
       });
@@ -291,16 +311,39 @@ function onstart() {
     pushHide();
   });
 
+  function pushProjectionMode(mode) {
+    try {
+      sendToKinetic({ text: '', visible: false, projectionMode: mode });
+    } catch (e) {
+      h.log('[KineticLyrics Startup] Erro ao alterar modo de projeção: ' + e);
+    }
+  }
+
   registerListener('hkl_f8', 'displaying', 'f8', function () {
-    pushHide();
+    pushProjectionMode('blackout');
+  });
+
+  registerListener('hkl_f8_close', 'closing', 'f8', function () {
+    pushProjectionMode('live');
+    pushCurrentPresentation();
   });
 
   registerListener('hkl_f9', 'displaying', 'f9', function () {
-    pushHide();
+    pushProjectionMode('standby-logo');
+  });
+
+  registerListener('hkl_f9_close', 'closing', 'f9', function () {
+    pushProjectionMode('live');
+    pushCurrentPresentation();
   });
 
   registerListener('hkl_f10', 'displaying', 'f10', function () {
-    pushHide();
+    pushProjectionMode('clear-text');
+  });
+
+  registerListener('hkl_f10_close', 'closing', 'f10', function () {
+    pushProjectionMode('live');
+    pushCurrentPresentation();
   });
 
   // 2. Realiza o handshake automático (com retry caso o servidor ainda esteja subindo)

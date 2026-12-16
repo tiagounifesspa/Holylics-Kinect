@@ -1086,6 +1086,31 @@
       display: none;
     }
 
+    .embed-menu-fab {
+      display: none;
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 65;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      background: #e53935;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 980px) {
+      html.is-embedded .embed-menu-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+    }
+
     .is-search-hidden {
       display: none !important;
     }
@@ -1315,29 +1340,55 @@
       </section>
 
       <!-- 03. CONEXÃO COM O HOLYRICS -->
-      <section id="conexao-holyrics" class="doc-section" data-searchable="conectar holyrics botao script jslib token api server requisicoes permitidas barra favoritos">
+      <section id="conexao-holyrics" class="doc-section" data-searchable="conectar holyrics plugin html view text botao script jslib token api server requisicoes permitidas barra favoritos">
         <div class="section-eyebrow">Passo 03 • Tutorial de Conexão</div>
-        <h2>Conectando ao Holyrics (Escolha o Melhor Método)</h2>
+        <h2>Conectando ao Holyrics (Em 2 Passos — Plugin Holyrics)</h2>
         <p class="section-lead">
-          Existem duas formas super simples de conectar. Recomendamos a <strong>Opção 1 (Botão no Holyrics)</strong>
-          porque funciona sem precisar gerar Token e muda os slides em milissegundos.
+          O método mais rápido e completo é a saída oficial do <strong>Plugin Holyrics (HTML)</strong>:
+          sem Token, sem scripts manuais e recebendo músicas, Bíblia, imagens, textos, avisos e mídias em tempo real.
         </p>
 
         <div class="method-tabs" role="tablist" aria-label="Métodos de conexão">
-          <button type="button" class="method-tab is-recommended is-active" data-method="button" role="tab" aria-selected="true">
-            <span class="method-pill">Recomendado • Sem Token</span>
-            <h3>Opção 1: Botão &ldquo;Conectar Kinetic&rdquo; no Holyrics</h3>
-            <p>Cria um botão direto na Barra de Favoritos do Holyrics. 1 clique conecta tudo e sincroniza em tempo real.</p>
+          <button type="button" class="method-tab is-recommended is-active" data-method="plugin" role="tab" aria-selected="true">
+            <span class="method-pill">Recomendado • 2 Passos</span>
+            <h3>Opção 1: Plugin Holyrics (URL HTML)</h3>
+            <p>Liga <em>Ferramentas → Plugin Holyrics</em>, cola a URL <code>/view/text</code> na aba Integração e pronto.</p>
+          </button>
+          <button type="button" class="method-tab" data-method="button" role="tab" aria-selected="false">
+            <span class="method-pill">Avançado • Latência Zero</span>
+            <h3>Opção 2: Botão &ldquo;Conectar Kinetic&rdquo; (JSLib)</h3>
+            <p>Envia eventos instantâneos (incluindo Próximo Slide e F8/F9/F10) direto da Barra de Favoritos.</p>
           </button>
           <button type="button" class="method-tab" data-method="api" role="tab" aria-selected="false">
-            <span class="method-pill">Conexão pelo Painel</span>
-            <h3>Opção 2: Botão &ldquo;Conectar&rdquo; no Painel (API Server)</h3>
-            <p>Liga o API Server do Holyrics, cola o Token uma única vez e clica em &ldquo;Conectar ao Holyrics&rdquo; no painel.</p>
+            <span class="method-pill">Avançado • API Server</span>
+            <h3>Opção 3: API Server + Token</h3>
+            <p>Conecta via <code>GetCurrentPresentation</code> com Token na rede local.</p>
           </button>
         </div>
 
-        <!-- PANEL: OPÇÃO 1 — BOTÃO NO HOLYRICS -->
-        <div id="method-panel-button" class="method-panel is-active">
+        <!-- PANEL: OPÇÃO 1 — PLUGIN HOLYRICS HTML -->
+        <div id="method-panel-plugin" class="method-panel is-active">
+          <ol class="timeline">
+            <li class="timeline-item">
+              <div class="timeline-num">1</div>
+              <div class="timeline-body">
+                <h4>Inicie o Plugin Holyrics</h4>
+                <p>No Holyrics, abra o menu <strong>Ferramentas → Plugin Holyrics</strong> e clique em <strong>Iniciar</strong>.</p>
+              </div>
+            </li>
+            <li class="timeline-item">
+              <div class="timeline-num">2</div>
+              <div class="timeline-body">
+                <h4>Cole a URL da saída HTML no Kinetic Studio</h4>
+                <p>Copie a URL exibida pelo Plugin (ex.: <code>http://127.0.0.1:80/view/text</code>), cole no campo da aba <strong>Integração Holyrics</strong> e clique em <strong>Salvar e Conectar</strong>. Todas as projeções (letras, Bíblia, imagens, avisos) passam a sincronizar automaticamente!</p>
+                <p><strong>Dica Broadcast:</strong> abra também o <strong>Retorno de Palco</strong> em <code>http://localhost:3456/retorno</code> e o <strong>Lower-Third para OBS</strong> em <code>http://localhost:3456/stage?bg=transparent&amp;layout=lower-third</code>.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- PANEL: OPÇÃO 2 — BOTÃO NO HOLYRICS -->
+        <div id="method-panel-button" class="method-panel">
           <ol class="timeline">
             <li class="timeline-item">
               <div class="timeline-num">1</div>
@@ -1735,14 +1786,15 @@
       <footer class="doc-footer">
         <div><strong>Holyrics Kinetic Studio</strong> — Documentação Local 100% Offline</div>
         <div style="display:flex; gap:0.6rem;">
-          <a href="/control" class="btn btn-sm">Ir para o Painel</a>
+          <a href="/control" data-target-tab="live" class="btn btn-sm">Ir para o Painel</a>
           <a href="#inicio" class="btn btn-sm">Voltar ao Topo ↑</a>
         </div>
       </footer>
     </main>
   </div>
 
-  <div id="doc-toast" class="toast" hidden></div>
+  <button type="button" id="btn-embed-menu" class="embed-menu-fab" aria-label="Abrir sumário da documentação">☰ Sumário</button>
+  <div id="doc-toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script>
     (function () {
@@ -1757,8 +1809,9 @@
         document.querySelectorAll('a[href="/control"]').forEach(function (link) {
           link.addEventListener('click', function (ev) {
             ev.preventDefault();
+            var targetTab = link.getAttribute('data-target-tab') || 'integration';
             try {
-              window.parent.postMessage({ type: 'hkl-docs-tab', tab: 'integration' }, window.location.origin);
+              window.parent.postMessage({ type: 'hkl-docs-tab', tab: targetTab }, window.location.origin);
             } catch (e) {
               window.top.location.href = '/control';
             }
@@ -1929,7 +1982,14 @@
         });
       }
 
-      // Scroll-spy for TOC
+      var embedMenuBtn = document.getElementById('btn-embed-menu');
+      if (embedMenuBtn && sidebar) {
+        embedMenuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('is-open');
+        });
+      }
+
+      // Scroll-spy for TOC (skips search-hidden sections)
       var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc-link'));
       var sections = tocLinks.map(function (link) {
         var id = (link.getAttribute('href') || '').replace(/^#/, '');
@@ -1937,11 +1997,15 @@
       }).filter(function (item) { return Boolean(item.el); });
 
       function updateActiveToc() {
-        var current = sections[0];
+        var visibleSections = sections.filter(function (item) {
+          return !item.el.classList.contains('is-search-hidden');
+        });
+        if (!visibleSections.length) return;
+        var current = visibleSections[0];
         var y = window.scrollY + 120;
-        for (var i = 0; i < sections.length; i++) {
-          if (sections[i].el.offsetTop <= y) {
-            current = sections[i];
+        for (var i = 0; i < visibleSections.length; i++) {
+          if (visibleSections[i].el.offsetTop <= y) {
+            current = visibleSections[i];
           }
         }
         sections.forEach(function (item) {

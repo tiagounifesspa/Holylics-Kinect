@@ -1,9 +1,11 @@
+import { VALID_PROJECTION_MODES } from '../public/shared/catalog.js';
 import { parseSlideText, normalizeForCompare } from './slide-parser.js';
 import { isBibleItemType, selectPreset, shouldDisplayItemType } from './style-engine.js';
 import { normalizeSongKey, resolveActiveProfile, resolveSlideAppearance } from './profile-engine.js';
 import { parseBibleText, formatBiblePresentation } from './holyrics-client.js';
 
 const WEBHOOK_SUPPRESSION_MS = 1500;
+const MAX_RECENT_SLIDES = 15;
 const LIVE_OVERRIDE_KEYS = [
   'accentColor',
   'fontScale',
@@ -16,7 +18,11 @@ const LIVE_OVERRIDE_KEYS = [
   'customMedia',
   'preset',
   'letterStyle',
-  'transition'
+  'transition',
+  'verticalAlign',
+  'safeMarginPct',
+  'performanceMode',
+  'imageFitMode'
 ];
 
 function makeEmptySlide(revision = 0) {
@@ -28,6 +34,8 @@ function makeEmptySlide(revision = 0) {
     slideNumber: 0,
     totalSlides: 0,
     slideDescription: '',
+    nextSlideText: '',
+    nextSlideDescription: '',
     itemType: 'song',
     imageUrl: '',
     imageId: '',
@@ -48,6 +56,7 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
   let revision = 0;
   let slideCounter = 0;
   let blackout = false;
+  let projectionMode = 'live';
   let simulatorMode = false;
   let lastPreset = null;
   let lastAppearance = null;
@@ -57,6 +66,30 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
   let stickyWebhookText = '';
   let stickyWebhookPreset = null;
   let liveOverrides = {};
+  let recentSlides = [];
+  let stageMessage = { text: '', urgent: false, updatedAt: 0 };
+  let stageTimer = {
+    mode: 'countdown',
+    running: false,
+    durationSec: 1800,
+    remainingSec: 1800,
+    endsAt: null,
+    startedAt: null,
+    elapsedSec: 0,
+    label: 'Sermão'
+  };
+  let standbyCountdown = {
+    running: false,
+    durationSec: 300,
+    endsAt: null,
+    label: 'O culto começa em'
+  };
+  let activeQrOverlay = {
+    visible: false,
+    label: '',
+    text: '',
+    url: ''
+  };
 
   function applyLiveOverrides(appearance) {
     if (!appearance) return null;
@@ -139,6 +172,8 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
     const slideNumber = Number.isFinite(Number(payload?.slideNumber)) ? Number(payload.slideNumber) : 0;
     const totalSlides = Number.isFinite(Number(payload?.totalSlides)) ? Number(payload.totalSlides) : 0;
     const slideDescription = typeof payload?.slideDescription === 'string' ? payload.slideDescription : '';
+    const nextSlideText = typeof payload?.nextSlideText === 'string' ? payload.nextSlideText.trim() : '';
+    const nextSlideDescription = typeof payload?.nextSlideDescription === 'string' ? payload.nextSlideDescription.trim() : '';
 
     const songKey = normalizeSongKey(title);
     const isSongChanged = Boolean(songKey && songKey !== lastSongKey);
@@ -186,6 +221,8 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
       slideNumber,
       totalSlides,
       slideDescription,
+      nextSlideText,
+      nextSlideDescription,
       itemType,
       imageUrl,
       imageId,
@@ -209,10 +246,36 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
       liveSlide,
       pendingSlide,
       blackout,
+      projectionMode,
       simulatorMode,
       connectionStatus,
-      liveOverrides
+      liveOverrides,
+      hasLiveOverrides: Object.keys(liveOverrides).length > 0,
+      stageMessage,
+      stageTimer,
+      standbyCountdown,
+      activeQrOverlay,
+      recentSlides
     });
+  }
+
+  function recordRecentSlide(slide) {
+    if (!slide?.visible) return;
+    const snippet = (slide.parsed?.cleanText || slide.alert || (slide.imageUrl ? '[Imagem]' : '')).trim();
+    if (!snippet) return;
+    const entry = {
+      title: slide.title || '',
+      snippet: snippet.slice(0, 120),
+      itemType: slide.itemType || 'song',
+      slideNumber: slide.slideNumber || 0,
+      totalSlides: slide.totalSlides || 0,
+      preset: slide.preset || '',
+      source: slide.source || 'poll',
+      at: slide.updatedAt || now()
+    };
+    const prev = recentSlides[0];
+    if (prev && prev.snippet === entry.snippet && prev.title === entry.title) return;
+    recentSlides = [entry, ...recentSlides].slice(0, MAX_RECENT_SLIDES);
   }
 
   function applyIncomingSlide(payload, source = 'poll') {
@@ -302,6 +365,9 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
     candidate.revision = revision;
 
     pendingSlide = candidate;
+    if (candidate.visible) {
+      recordRecentSlide(candidate);
+    }
     if (!blackout) {
       liveSlide = candidate;
       emit('slide', getSnapshot());
@@ -311,10 +377,14 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
     return true;
   }
 
-  function setBlackout(enabled) {
-    const next = Boolean(enabled);
-    if (next === blackout) return getSnapshot();
-    blackout = next;
+  function setProjectionMode(mode) {
+    const nextMode = VALID_PROJECTION_MODES.includes(mode) ? mode : 'live';
+    const nextBlackout = nextMode !== 'live';
+    if (nextMode === projectionMode && nextBlackout === blackout) {
+      return getSnapshot();
+    }
+    projectionMode = nextMode;
+    blackout = nextBlackout;
     revision += 1;
 
     if (blackout) {
@@ -335,6 +405,148 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
     return getSnapshot();
   }
 
+  function setBlackout(enabled) {
+    return setProjectionMode(Boolean(enabled) ? 'blackout' : 'live');
+  }
+
+  function replayCurrentSlide() {
+    if (!liveSlide.visible) {
+      return { replayed: false, state: getSnapshot() };
+    }
+    revision += 1;
+    liveSlide = {
+      ...liveSlide,
+      revision,
+      updatedAt: now()
+    };
+    emit('slide', getSnapshot());
+    return { replayed: true, state: getSnapshot() };
+  }
+
+  function setStageMessage(text, urgent = false) {
+    const clean = typeof text === 'string' ? text.trim().slice(0, 220) : '';
+    stageMessage = {
+      text: clean,
+      urgent: Boolean(urgent) && Boolean(clean),
+      updatedAt: clean ? now() : 0
+    };
+    emit('status', getSnapshot());
+    return getSnapshot();
+  }
+
+  function updateStageTimer(cmd = {}) {
+    const ts = now();
+    const action = typeof cmd.action === 'string' ? cmd.action.trim().toLowerCase() : '';
+    const mode = cmd.mode === 'countup' ? 'countup' : (cmd.mode === 'countdown' ? 'countdown' : stageTimer.mode);
+    const label = typeof cmd.label === 'string' ? cmd.label.trim().slice(0, 60) : stageTimer.label;
+    const rawDuration = Number(cmd.durationSec);
+    const durationSec = Number.isFinite(rawDuration) && rawDuration >= 10
+      ? Math.min(86400, Math.round(rawDuration))
+      : stageTimer.durationSec;
+
+    if (action === 'reset') {
+      stageTimer = {
+        mode,
+        running: false,
+        durationSec,
+        remainingSec: durationSec,
+        endsAt: null,
+        startedAt: null,
+        elapsedSec: 0,
+        label
+      };
+    } else if (action === 'pause') {
+      if (stageTimer.running) {
+        if (stageTimer.mode === 'countdown' && stageTimer.endsAt) {
+          const rem = Math.round((stageTimer.endsAt - ts) / 1000);
+          stageTimer = { ...stageTimer, running: false, remainingSec: rem, endsAt: null, label };
+        } else if (stageTimer.mode === 'countup' && stageTimer.startedAt) {
+          const elap = Math.max(0, Math.round((ts - stageTimer.startedAt) / 1000));
+          stageTimer = { ...stageTimer, running: false, elapsedSec: elap, startedAt: null, label };
+        } else {
+          stageTimer = { ...stageTimer, running: false, label };
+        }
+      }
+    } else if (action === 'start' || action === 'toggle') {
+      if (action === 'toggle' && stageTimer.running) {
+        return updateStageTimer({ action: 'pause' });
+      }
+      if (mode === 'countdown') {
+        const baseRem = Number.isFinite(rawDuration) && rawDuration >= 10
+          ? durationSec
+          : (stageTimer.mode === 'countdown' && Number.isFinite(stageTimer.remainingSec) ? stageTimer.remainingSec : durationSec);
+        stageTimer = {
+          mode: 'countdown',
+          running: true,
+          durationSec,
+          remainingSec: baseRem,
+          endsAt: ts + baseRem * 1000,
+          startedAt: ts,
+          elapsedSec: 0,
+          label
+        };
+      } else {
+        const prevElapsed = stageTimer.mode === 'countup' ? (stageTimer.elapsedSec || 0) : 0;
+        stageTimer = {
+          mode: 'countup',
+          running: true,
+          durationSec,
+          remainingSec: durationSec,
+          endsAt: null,
+          startedAt: ts - prevElapsed * 1000,
+          elapsedSec: prevElapsed,
+          label
+        };
+      }
+    } else if (Number.isFinite(rawDuration) && rawDuration >= 10) {
+      stageTimer = {
+        ...stageTimer,
+        mode,
+        durationSec,
+        remainingSec: durationSec,
+        endsAt: stageTimer.running && mode === 'countdown' ? ts + durationSec * 1000 : null,
+        label
+      };
+    }
+
+    emit('status', getSnapshot());
+    return getSnapshot();
+  }
+
+  function updateStandbyCountdown(cmd = {}) {
+    const ts = now();
+    const action = typeof cmd.action === 'string' ? cmd.action.trim().toLowerCase() : '';
+    const label = typeof cmd.label === 'string' ? cmd.label.trim().slice(0, 80) : standbyCountdown.label;
+    const rawDuration = Number(cmd.durationSec);
+    const durationSec = Number.isFinite(rawDuration) && rawDuration >= 10
+      ? Math.min(86400, Math.round(rawDuration))
+      : standbyCountdown.durationSec;
+
+    if (action === 'stop' || action === 'reset') {
+      standbyCountdown = { running: false, durationSec, endsAt: null, label };
+    } else if (action === 'start') {
+      standbyCountdown = { running: true, durationSec, endsAt: ts + durationSec * 1000, label };
+    } else {
+      standbyCountdown = { ...standbyCountdown, durationSec, label };
+    }
+    emit('config', getSnapshot());
+    return getSnapshot();
+  }
+
+  function setQrOverlay(payload = {}) {
+    const visible = Boolean(payload.visible) && Boolean(typeof payload.url === 'string' && payload.url.trim());
+    activeQrOverlay = visible
+      ? {
+          visible: true,
+          label: typeof payload.label === 'string' ? payload.label.trim().slice(0, 60) : '',
+          text: typeof payload.text === 'string' ? payload.text.trim().slice(0, 180) : '',
+          url: payload.url.trim().slice(0, 300)
+        }
+      : { visible: false, label: '', text: '', url: '' };
+    emit('config', getSnapshot());
+    return getSnapshot();
+  }
+
   function setSimulatorMode(enabled) {
     const next = Boolean(enabled);
     if (next === simulatorMode) return getSnapshot();
@@ -347,38 +559,15 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
     const incomingState = status?.state || 'disconnected';
     apiConnected = incomingState === 'connected';
 
-    // When connected via Holyrics Button/Trigger without API token (or polling disabled),
+    // When connected via Holyrics Button/Trigger without API token (or polling disabled/unreachable),
     // never degrade the live trigger connection back to disconnected.
-    if (triggerConnected && !apiConnected && (incomingState === 'disconnected' || status?.reason === 'missing-token' || status?.reason === 'disabled')) {
+    if (triggerConnected && !apiConnected) {
       const nextTrigger = {
         state: 'connected',
         mode: 'trigger',
         message: triggerLastTitle
           ? `Conectado via Botão do Holyrics • ${triggerLastTitle}`
           : 'Conectado via Botão do Holyrics (Tempo Real)',
-        lastSuccessAt: connectionStatus.lastSuccessAt ?? now(),
-        apiConnected: false,
-        triggerConnected: true
-      };
-      const changed = nextTrigger.state !== connectionStatus.state
-        || nextTrigger.mode !== connectionStatus.mode
-        || nextTrigger.message !== connectionStatus.message
-        || nextTrigger.apiConnected !== connectionStatus.apiConnected
-        || nextTrigger.triggerConnected !== connectionStatus.triggerConnected;
-      connectionStatus = nextTrigger;
-      if (changed) {
-        emit('status', getSnapshot());
-      }
-      return;
-    }
-
-    if (!apiConnected && triggerConnected) {
-      const nextTrigger = {
-        state: 'connected',
-        mode: 'trigger',
-        message: triggerLastTitle
-          ? `Conectado via Botão/Startup do Holyrics • ${triggerLastTitle}`
-          : 'Conectado via Botão/Startup do Holyrics (Tempo Real)',
         lastSuccessAt: connectionStatus.lastSuccessAt ?? now(),
         apiConnected: false,
         triggerConnected: true
@@ -586,6 +775,12 @@ export function createStateManager({ getConfig, now = () => Date.now() }) {
     getSnapshot,
     applyIncomingSlide,
     setBlackout,
+    setProjectionMode,
+    replayCurrentSlide,
+    setStageMessage,
+    updateStageTimer,
+    updateStandbyCountdown,
+    setQrOverlay,
     setSimulatorMode,
     setConnectionStatus,
     registerTriggerHandshake,

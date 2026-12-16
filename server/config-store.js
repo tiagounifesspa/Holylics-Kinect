@@ -1,65 +1,33 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { BUILTIN_PROFILES, normalizeSongKey, sanitizeProfile } from './profile-engine.js';
+import {
+  BUILTIN_PROFILES,
+  VALID_PRESETS,
+  VALID_BACKGROUNDS,
+  VALID_SPEEDS,
+  VALID_CONTENT_FILTERS,
+  VALID_TRANSITIONS,
+  VALID_LETTER_STYLES,
+  VALID_TEXT_CASES,
+  VALID_TEXT_EFFECTS,
+  VALID_VERTICAL_ALIGNS,
+  VALID_IMAGE_FIT_MODES
+} from '../public/shared/catalog.js';
+import { normalizeSongKey, sanitizeProfile } from './profile-engine.js';
 
-export const VALID_PRESETS = Object.freeze([
-  'auto',
-  'brush-impact',
-  'tech-eclipse',
-  'wide-minimal',
-  'ribbon-red',
-  'mixed-editorial',
-  'ribbon-contrast',
-  'clean-editorial',
-  'kinetic-poster',
-  'worship-serif',
-  'neon-frame',
-  'highlight-marker',
-  'staircase-flow',
-  'cinema-bars',
-  'split-duotone',
-  'glass-card'
-]);
-
-export const VALID_BACKGROUNDS = Object.freeze([
-  'transparent',
-  'eclipse-dark',
-  'paper-light',
-  'custom-media'
-]);
-
-export const VALID_SPEEDS = Object.freeze(['slow', 'normal', 'intense']);
-export const VALID_CONTENT_FILTERS = Object.freeze(['all', 'songs-and-bible', 'songs-and-text', 'songs-only']);
-export const VALID_TRANSITIONS = Object.freeze([
-  'preset',
-  'fade-blur',
-  'zoom-punch',
-  'slide-up',
-  'slide-side',
-  'glitch-cut',
-  'flip-3d'
-]);
-export const VALID_LETTER_STYLES = Object.freeze([
-  'preset',
-  'brush-urban',
-  'tech-wide',
-  'editorial-serif',
-  'condensed-impact',
-  'clean-modern',
-  'outline-neon',
-  'gradient-chrome',
-  'gold-majestic',
-  'worship-script',
-  'cyber-hud',
-  'syne-art',
-  'retro-3d',
-  'ice-crystal',
-  'fire-ember',
-  'double-stroke'
-]);
-export const VALID_TEXT_CASES = Object.freeze(['uppercase', 'normal', 'capitalize']);
-export const VALID_TEXT_EFFECTS = Object.freeze(['shadow', 'outline', 'glow', 'none']);
+export {
+  VALID_PRESETS,
+  VALID_BACKGROUNDS,
+  VALID_SPEEDS,
+  VALID_CONTENT_FILTERS,
+  VALID_TRANSITIONS,
+  VALID_LETTER_STYLES,
+  VALID_TEXT_CASES,
+  VALID_TEXT_EFFECTS,
+  VALID_VERTICAL_ALIGNS,
+  VALID_IMAGE_FIT_MODES
+};
 
 export const DEFAULT_CONFIG = Object.freeze({
   port: 3456,
@@ -86,11 +54,27 @@ export const DEFAULT_CONFIG = Object.freeze({
     transition: 'preset',
     letterStyle: 'preset',
     textCase: 'uppercase',
-    textEffect: 'shadow'
+    textEffect: 'shadow',
+    verticalAlign: 'center',
+    safeMarginPct: 6,
+    performanceMode: false,
+    imageFitMode: 'framed',
+    standbyLogoUrl: '',
+    standbyMessage: 'O culto já vai começar',
+    showBrandBug: false
   }),
   activeProfileId: '',
   profiles: BUILTIN_PROFILES,
-  songProfiles: Object.freeze({})
+  songProfiles: Object.freeze({}),
+  setlist: Object.freeze([]),
+  quickAlerts: Object.freeze([
+    Object.freeze({ id: 'alerta-silencio', label: 'Silencie o Celular', text: 'Por favor, coloque seu celular no modo silencioso.', qrUrl: '' }),
+    Object.freeze({ id: 'alerta-boas-vindas', label: 'Boas-Vindas', text: 'Seja muito bem-vindo! Que Deus abençoe sua vida.', qrUrl: '' })
+  ]),
+  security: Object.freeze({
+    lanPinEnabled: false,
+    lanPinHash: ''
+  })
 });
 
 function clamp(val, min, max, fallback) {
@@ -150,10 +134,49 @@ function sanitizeHtmlViewUrl(val, fallback) {
   return fallback || '';
 }
 
+function sanitizeSetlist(rawList, validProfileIds, fallbackList) {
+  const src = Array.isArray(rawList) ? rawList : (Array.isArray(fallbackList) ? fallbackList : []);
+  const out = [];
+  for (const item of src) {
+    if (!item || typeof item !== 'object') continue;
+    const title = typeof item.title === 'string' ? item.title.trim().slice(0, 120) : '';
+    if (!title) continue;
+    const id = typeof item.id === 'string' && item.id.trim()
+      ? item.id.trim().slice(0, 48)
+      : `set-${out.length + 1}-${Date.now()}`;
+    const rawPid = typeof item.profileId === 'string' ? item.profileId.trim() : '';
+    const profileId = rawPid && validProfileIds.has(rawPid) ? rawPid : '';
+    const notes = typeof item.notes === 'string' ? item.notes.trim().slice(0, 140) : '';
+    out.push({ id, title, profileId, notes });
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+
+function sanitizeQuickAlerts(rawList, fallbackList) {
+  const src = Array.isArray(rawList) ? rawList : (Array.isArray(fallbackList) ? fallbackList : []);
+  const out = [];
+  for (const item of src) {
+    if (!item || typeof item !== 'object') continue;
+    const label = typeof item.label === 'string' ? item.label.trim().slice(0, 60) : '';
+    const text = typeof item.text === 'string' ? item.text.trim().slice(0, 260) : '';
+    const qrUrl = typeof item.qrUrl === 'string' ? item.qrUrl.trim().slice(0, 300) : '';
+    if (!label && !text && !qrUrl) continue;
+    const id = typeof item.id === 'string' && item.id.trim()
+      ? item.id.trim().slice(0, 48)
+      : `alert-${out.length + 1}-${Date.now()}`;
+    out.push({ id, label: label || text.slice(0, 32) || 'Aviso', text, qrUrl });
+    if (out.length >= 30) break;
+  }
+  return out;
+}
+
 function sanitizeConfig(raw, base = DEFAULT_CONFIG) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const hSrc = src.holyrics && typeof src.holyrics === 'object' ? src.holyrics : {};
   const dSrc = src.display && typeof src.display === 'object' ? src.display : {};
+  const secSrc = src.security && typeof src.security === 'object' ? src.security : {};
+  const baseSec = base.security || DEFAULT_CONFIG.security;
 
   let token = base.holyrics.token;
   if (hSrc.clearToken === true) {
@@ -205,11 +228,30 @@ function sanitizeConfig(raw, base = DEFAULT_CONFIG) {
       transition: VALID_TRANSITIONS.includes(dSrc.transition) ? dSrc.transition : base.display.transition,
       letterStyle: VALID_LETTER_STYLES.includes(dSrc.letterStyle) ? dSrc.letterStyle : base.display.letterStyle,
       textCase: VALID_TEXT_CASES.includes(dSrc.textCase) ? dSrc.textCase : base.display.textCase,
-      textEffect: VALID_TEXT_EFFECTS.includes(dSrc.textEffect) ? dSrc.textEffect : base.display.textEffect
+      textEffect: VALID_TEXT_EFFECTS.includes(dSrc.textEffect) ? dSrc.textEffect : base.display.textEffect,
+      verticalAlign: VALID_VERTICAL_ALIGNS.includes(dSrc.verticalAlign) ? dSrc.verticalAlign : (base.display.verticalAlign || 'center'),
+      safeMarginPct: Math.round(clamp(dSrc.safeMarginPct ?? base.display.safeMarginPct ?? 6, 2, 22, 6)),
+      performanceMode: typeof dSrc.performanceMode === 'boolean' ? dSrc.performanceMode : Boolean(base.display.performanceMode),
+      imageFitMode: VALID_IMAGE_FIT_MODES.includes(dSrc.imageFitMode) ? dSrc.imageFitMode : (base.display.imageFitMode || 'framed'),
+      standbyLogoUrl: typeof dSrc.standbyLogoUrl === 'string'
+        ? (dSrc.standbyLogoUrl.trim().startsWith('/backgrounds/') || dSrc.standbyLogoUrl.trim() === '' ? dSrc.standbyLogoUrl.trim() : (base.display.standbyLogoUrl || ''))
+        : (base.display.standbyLogoUrl || ''),
+      standbyMessage: typeof dSrc.standbyMessage === 'string'
+        ? dSrc.standbyMessage.trim().slice(0, 120)
+        : (base.display.standbyMessage ?? 'O culto já vai começar'),
+      showBrandBug: typeof dSrc.showBrandBug === 'boolean' ? dSrc.showBrandBug : Boolean(base.display.showBrandBug)
     },
     activeProfileId,
     profiles,
-    songProfiles
+    songProfiles,
+    setlist: sanitizeSetlist(src.setlist, validProfileIds, base.setlist),
+    quickAlerts: sanitizeQuickAlerts(src.quickAlerts, base.quickAlerts),
+    security: {
+      lanPinEnabled: typeof secSrc.lanPinEnabled === 'boolean' ? secSrc.lanPinEnabled : Boolean(baseSec.lanPinEnabled),
+      lanPinHash: typeof secSrc.lanPinHash === 'string'
+        ? secSrc.lanPinHash.trim().slice(0, 128)
+        : (baseSec.lanPinHash || '')
+    }
   };
 }
 
@@ -253,7 +295,39 @@ export function createConfigStore(filePath) {
     delete copy.holyrics.token;
     copy.holyrics.hasToken = Boolean(rawToken);
     copy.holyrics.tokenHint = makeTokenHint(rawToken);
+    if (copy.security) {
+      copy.security.hasPin = Boolean(copy.security.lanPinHash);
+      delete copy.security.lanPinHash;
+    }
     return copy;
+  }
+
+  function exportBackup() {
+    const pub = getPublic();
+    return {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      display: pub.display,
+      activeProfileId: pub.activeProfileId,
+      profiles: pub.profiles,
+      songProfiles: pub.songProfiles,
+      setlist: pub.setlist,
+      quickAlerts: pub.quickAlerts
+    };
+  }
+
+  function importBackup(data) {
+    if (!data || typeof data !== 'object') return get();
+    const patch = {};
+    if (data.display && typeof data.display === 'object') patch.display = data.display;
+    if (Array.isArray(data.profiles)) patch.profiles = data.profiles;
+    if (typeof data.activeProfileId === 'string') patch.activeProfileId = data.activeProfileId;
+    if (data.songProfiles && typeof data.songProfiles === 'object') patch.songProfiles = data.songProfiles;
+    if (Array.isArray(data.setlist)) patch.setlist = data.setlist;
+    if (Array.isArray(data.quickAlerts)) patch.quickAlerts = data.quickAlerts;
+    current = sanitizeConfig(patch, current);
+    saveToDisk();
+    return get();
   }
 
   function update(patch) {
@@ -323,7 +397,9 @@ export function createConfigStore(filePath) {
     upsertProfile,
     deleteProfile,
     setActiveProfile,
-    linkSongProfile
+    linkSongProfile,
+    exportBackup,
+    importBackup
   };
 }
 

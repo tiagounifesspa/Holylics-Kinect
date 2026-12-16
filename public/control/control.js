@@ -1,57 +1,30 @@
-const PRESETS = [
-  { id: 'auto', label: 'Automático (Inteligente)', desc: 'Escolhe o melhor layout para cada slide', sample: 'AUTO MIX', miniClass: 'mini-auto' },
-  { id: 'brush-impact', label: 'Brush Impacto', desc: 'Pincel urbano com linha principal destacada', sample: 'ENCONTRO', miniClass: 'mini-brush-impact' },
-  { id: 'tech-eclipse', label: 'Tech Eclipse (Glitch)', desc: 'Tipografia larga com aberração cromática', sample: 'MEIA-NOITE', miniClass: 'mini-tech-eclipse' },
-  { id: 'wide-minimal', label: 'Minimalista Espaçado', desc: 'Espaçamento amplo e entrada cinematográfica', sample: 'NECESSÁRIO', miniClass: 'mini-wide-minimal' },
-  { id: 'ribbon-red', label: 'Faixa Vermelha Rasgada', desc: 'Faixa rasgada na cor destaque de alto impacto', sample: 'CHAMA ACESA', miniClass: 'mini-ribbon-red' },
-  { id: 'mixed-editorial', label: 'Editorial Misto', desc: 'Mistura pincel expressivo com fonte geométrica', sample: 'O Filho Virá', miniClass: 'mini-mixed-editorial' },
-  { id: 'ribbon-contrast', label: 'Faixa Contraste Escura', desc: 'Faixa escura rasgada com borda e faíscas', sample: 'FÉ NA TERRA', miniClass: 'mini-ribbon-contrast' },
-  { id: 'clean-editorial', label: 'Editorial Limpo', desc: 'Cartão fosco legível para leitura e avisos', sample: 'ADORAÇÃO', miniClass: 'mini-clean-editorial' },
-  { id: 'kinetic-poster', label: 'Pôster Gigante', desc: 'Condensado de telão alternando sólido e contorno', sample: 'PODEROSO', miniClass: 'mini-kinetic-poster' },
-  { id: 'worship-serif', label: 'Adoração Clássica', desc: 'Serifado elegante com ornamentos sutis', sample: 'Tua Graça', miniClass: 'mini-worship-serif' },
-  { id: 'neon-frame', label: 'Moldura Neon (HUD)', desc: 'Cantoneiras luminosas envolvendo a letra', sample: 'GLÓRIA', miniClass: 'mini-neon-frame' },
-  { id: 'highlight-marker', label: 'Marca-Texto', desc: 'Blocos inclinados estilo lyric video moderno', sample: 'SANTO É', miniClass: 'mini-highlight-marker' },
-  { id: 'staircase-flow', label: 'Cascata Diagonal', desc: 'Linhas em degraus com barra lateral luminosa', sample: 'EXALTADO', miniClass: 'mini-staircase-flow' },
-  { id: 'cinema-bars', label: 'Cinema Widescreen', desc: 'Linhas cinematográficas com itálico dramático', sample: 'Rei dos Reis', miniClass: 'mini-cinema-bars' },
-  { id: 'split-duotone', label: 'Duotone Editorial', desc: 'Contraste gigante em duas cores estilo capa', sample: 'ALELUIA', miniClass: 'mini-split-duotone' },
-  { id: 'glass-card', label: 'Vidro Translúcido', desc: 'Cartão glassmorphism com brilho no topo', sample: 'EM TUA LUZ', miniClass: 'mini-glass-card' }
-];
-
-const BACKGROUNDS = [
-  { id: 'custom-media', label: 'Vídeos em Loop', desc: 'Reproduz o vídeo selecionado acima', badge: 'LOOP', previewText: 'MP4 LOOP' },
-  { id: 'eclipse-dark', label: 'Eclipse Animado', desc: 'Halo solar escuro em CSS 60fps', badge: 'CSS', previewText: 'ECLIPSE' },
-  { id: 'paper-light', label: 'Papel Grunge Claro', desc: 'Textura clara com texto escuro', badge: 'CLARO', previewText: 'EDITORIAL' },
-  { id: 'transparent', label: 'Transparente (OBS)', desc: 'Fundo alfa para OBS / vMix', badge: 'OBS', previewText: 'ALPHA' }
-];
-
-const TRANSITIONS = [
-  { id: 'preset', label: 'Padrão do Preset', desc: 'Cada layout usa sua coreografia cinética nativa.' },
-  { id: 'fade-blur', label: 'Fade + Blur Óptico', desc: 'Fusão cinematográfica com desfoque suave.' },
-  { id: 'zoom-punch', label: 'Zoom Impacto', desc: 'Entrada forte com escala e batida de lyric video.' },
-  { id: 'slide-up', label: 'Deslizar p/ Cima', desc: 'Subida vertical limpa, ideal para adoração e OBS.' },
-  { id: 'slide-side', label: 'Deslizar Lateral', desc: 'Movimento horizontal ágil com leve inclinação.' },
-  { id: 'glitch-cut', label: 'Corte Glitch RGB', desc: 'Corte energético com separação ciano e vermelho.' },
-  { id: 'flip-3d', label: 'Rotação 3D Suave', desc: 'Giro em perspectiva 3D no eixo horizontal.' }
-];
-
-const LETTER_STYLES = [
-  { id: 'preset', label: 'Automático do Preset', desc: 'Usa a fonte nativa de cada layout', sample: 'AUTO MIX', sampleClass: 'sample-clean-modern' },
-  { id: 'brush-urban', label: 'Brush Urbano', desc: 'Caveat Brush • traço de pincel', sample: 'AO ENCONTRO', sampleClass: 'sample-brush-urban' },
-  { id: 'tech-wide', label: 'Geométrica Larga', desc: 'Unbounded • moderna e larga', sample: 'MEIA-NOITE', sampleClass: 'sample-tech-wide' },
-  { id: 'editorial-serif', label: 'Editorial Serifado', desc: 'Playfair Display • itálico clássico', sample: 'Graça e Glória', sampleClass: 'sample-editorial-serif' },
-  { id: 'condensed-impact', label: 'Impacto Condensado', desc: 'Bebas Neue • alta presença', sample: 'SANTO É O SENHOR', sampleClass: 'sample-condensed-impact' },
-  { id: 'clean-modern', label: 'Minimalista Clean', desc: 'Montserrat • limpa e versátil', sample: 'É NECESSÁRIO', sampleClass: 'sample-clean-modern' },
-  { id: 'outline-neon', label: 'Contorno Neon', desc: 'Vazado luminoso com brilho neon', sample: 'CHAMA ACESA', sampleClass: 'sample-outline-neon' },
-  { id: 'gradient-chrome', label: 'Gradiente Chama', desc: 'Cromado metálico na cor destaque', sample: 'FÉ NA TERRA', sampleClass: 'sample-gradient-chrome' },
-  { id: 'gold-majestic', label: 'Ouro Majestoso', desc: 'Cinzel • textura dourada real', sample: 'REI DOS REIS', sampleClass: 'sample-gold-majestic' },
-  { id: 'worship-script', label: 'Caligrafia Adoração', desc: 'Dancing Script • escrita fluida', sample: 'Tua Graça', sampleClass: 'sample-worship-script' },
-  { id: 'cyber-hud', label: 'Cyber Futurista', desc: 'Chakra Petch • brilho cromático', sample: 'ALTA VOLTAGEM', sampleClass: 'sample-cyber-hud' },
-  { id: 'syne-art', label: 'Arte Contemporânea', desc: 'Syne • design editorial moderno', sample: 'GLÓRIA ETERNA', sampleClass: 'sample-syne-art' },
-  { id: 'retro-3d', label: 'Relevo 3D Sólido', desc: 'Anton • extrusão em camadas 3D', sample: 'CELEBRAÇÃO', sampleClass: 'sample-retro-3d' },
-  { id: 'ice-crystal', label: 'Cristal & Prata', desc: 'Oswald • metálico gelo e prata', sample: 'LUZ DO MUNDO', sampleClass: 'sample-ice-crystal' },
-  { id: 'fire-ember', label: 'Fogo & Brasa', desc: 'Gradiente incandescente de chama', sample: 'FOGO DO CÉU', sampleClass: 'sample-fire-ember' },
-  { id: 'double-stroke', label: 'Duplo Contorno', desc: 'Oswald vazado + sombra sólida', sample: 'SANTO NOME', sampleClass: 'sample-double-stroke' }
-];
+import {
+  PRESET_CATALOG as PRESETS,
+  BACKGROUND_CATALOG as BACKGROUNDS,
+  TRANSITION_CATALOG as TRANSITIONS,
+  LETTER_STYLE_CATALOG as LETTER_STYLES
+} from '/shared/catalog.js';
+import {
+  postJson,
+  deleteJson,
+  uploadBinaryWithProgress,
+  createLiveThrottle,
+  setApiHooks
+} from './js/api.js';
+import {
+  showToast,
+  openConfirmDialog,
+  openPromptDialog,
+  showPinUnlockModal
+} from './js/confirm-modal.js';
+import {
+  initLiveExtras,
+  renderLiveExtras,
+  pushUndoSnapshot,
+  performUndo,
+  performRedo,
+  openCommandPalette
+} from './js/live-extras.js';
 
 // Sequência inspirada diretamente no exemplo1.mp4 para demonstração imediata
 const SIMULATOR_SLIDES = [
@@ -194,8 +167,16 @@ const el = {
   selectContentFilter: document.getElementById('select-content-filter'),
   selectTextCase: document.getElementById('select-text-case'),
   selectTextEffect: document.getElementById('select-text-effect'),
+  selectVerticalAlign: document.getElementById('select-vertical-align'),
+  selectImageFit: document.getElementById('select-image-fit'),
+  checkPerfMode: document.getElementById('check-perf-mode'),
   rangeFontScale: document.getElementById('range-font-scale'),
   fontScaleVal: document.getElementById('font-scale-val'),
+  previewFrameWrap: document.getElementById('preview-frame-wrap'),
+  mediaDropzone: document.getElementById('media-dropzone'),
+  uploadProgressWrap: document.getElementById('upload-progress-wrap'),
+  uploadProgressBar: document.getElementById('upload-progress-bar'),
+  uploadProgressText: document.getElementById('upload-progress-text'),
   connHeroCard: document.getElementById('conn-hero-card'),
   connHeroTitle: document.getElementById('conn-hero-title'),
   connHeroMode: document.getElementById('conn-hero-mode'),
@@ -203,58 +184,32 @@ const el = {
   btnQuickConnect: document.getElementById('btn-quick-connect'),
   btnQuickConnectLabel: document.getElementById('btn-quick-connect-label'),
   btnQuickDisconnect: document.getElementById('btn-quick-disconnect'),
-  stepServerBadge: document.getElementById('step-server-badge'),
-  stepHolyricsPill: document.getElementById('step-holyrics-pill'),
-  stepHolyricsBadge: document.getElementById('step-holyrics-badge'),
-  stepStagePill: document.getElementById('step-stage-pill'),
-  stepStageBadge: document.getElementById('step-stage-badge'),
-  allowedHostCode: document.getElementById('allowed-host-code'),
-  triggerHostRow: document.getElementById('trigger-host-row'),
-  selectTriggerHost: document.getElementById('select-trigger-host'),
-  btnCopyAllowedHost: document.getElementById('btn-copy-allowed-host'),
-  btnDownloadTrigger: document.getElementById('btn-download-trigger'),
   btnOpenDocsConnect: document.getElementById('btn-open-docs-connect'),
   docsFrame: document.getElementById('docs-frame'),
   holyricsForm: document.getElementById('holyrics-form'),
   inputPluginUrl: document.getElementById('input-plugin-url'),
-  inputHost: document.getElementById('input-host'),
-  inputPort: document.getElementById('input-port'),
-  inputToken: document.getElementById('input-token'),
-  tokenHint: document.getElementById('token-hint'),
-  inputPoll: document.getElementById('input-poll'),
-  checkEnabled: document.getElementById('check-enabled'),
-  checkCpFallback: document.getElementById('check-cp-fallback'),
-  inputHtmlViewUrl: document.getElementById('input-html-view-url'),
   btnTestHolyrics: document.getElementById('btn-test-holyrics'),
   testResult: document.getElementById('test-result'),
-  btnCopyTrigger: document.getElementById('btn-copy-trigger'),
-  triggerCodePreview: document.getElementById('trigger-code-preview'),
-  btnCopyStartup: document.getElementById('btn-copy-startup'),
-  btnDownloadStartup: document.getElementById('btn-download-startup'),
-  startupCodePreview: document.getElementById('startup-code-preview'),
-  btnCopyControlScript: document.getElementById('btn-copy-control-script'),
-  btnDownloadControlScript: document.getElementById('btn-download-control-script'),
-  controlCodePreview: document.getElementById('control-code-preview'),
-  holyricsStageUrlCode: document.getElementById('holyrics-stage-url-code'),
-  btnCopyHolyricsStageUrl: document.getElementById('btn-copy-holyrics-stage-url'),
   urlSummary: document.getElementById('url-summary'),
   toast: document.getElementById('toast')
 };
 
 let currentState = null;
 let currentSimIdx = -1;
-let currentDeckFilter = 'all';
-let currentDeckQuery = '';
 let activeBgThumbUrl = '';
 let lastLiveSlideKey = '';
 let slideStartTime = 0;
-let toastTimer = null;
 let formHydrated = false;
 let lastGallerySig = '';
-let lastLanSig = '';
+let lastProfilesSig = '';
+let lastUrlsSig = '';
+let autoPersistedMedia = false;
 let safeGuideEnabled = false;
-let triggerCodeLoaded = false;
 let quickConnectBusy = false;
+let activeSse = null;
+let sseWatchdog = null;
+let sseReconnect = null;
+let fpsRafId = null;
 
 function setTeleChip(chipEl, key, value) {
   if (!chipEl) return;
@@ -291,32 +246,37 @@ function updateLatencyDisplay(ms) {
   el.sbLatency.textContent = `${Math.max(1, Math.round(ms))}ms`;
 }
 
+setApiHooks({
+  onPinRequired: showPinUnlockModal,
+  onLatency: (ms) => updateLatencyDisplay(ms)
+});
+
 function startFpsMonitor() {
   if (!el.sbFps || typeof requestAnimationFrame !== 'function') return;
   let frames = 0;
   let lastTick = performance.now();
   const step = (now) => {
+    if (document.hidden) {
+      fpsRafId = null;
+      return;
+    }
     frames += 1;
     if (now - lastTick >= 1000) {
-      if (!document.hidden) {
-        const fps = Math.round((frames * 1000) / (now - lastTick));
-        el.sbFps.textContent = `${Math.min(fps, 240)} FPS`;
-      }
+      const fps = Math.round((frames * 1000) / (now - lastTick));
+      el.sbFps.textContent = `${Math.min(fps, 240)} FPS`;
       frames = 0;
       lastTick = now;
     }
-    requestAnimationFrame(step);
+    fpsRafId = requestAnimationFrame(step);
   };
-  requestAnimationFrame(step);
-}
-
-function showToast(msg) {
-  el.toast.textContent = msg;
-  el.toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.toast.hidden = true;
-  }, 2600);
+  fpsRafId = requestAnimationFrame(step);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !fpsRafId) {
+      frames = 0;
+      lastTick = performance.now();
+      fpsRafId = requestAnimationFrame(step);
+    }
+  });
 }
 
 async function copyText(text, label) {
@@ -334,50 +294,6 @@ async function copyText(text, label) {
   }
 }
 
-async function postJson(url, body) {
-  const t0 = performance.now();
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  updateLatencyDisplay(performance.now() - t0);
-  return res.json();
-}
-
-function createLiveThrottle(fn, waitMs = 40) {
-  let lastRun = 0;
-  let pendingArgs = null;
-  let timer = null;
-
-  return function throttled(...args) {
-    const now = Date.now();
-    const elapsed = now - lastRun;
-    if (elapsed >= waitMs) {
-      if (timer) {
-        clearTimeout(timer);
-        timer = null;
-      }
-      pendingArgs = null;
-      lastRun = now;
-      fn(...args);
-      return;
-    }
-    pendingArgs = args;
-    if (!timer) {
-      timer = setTimeout(() => {
-        timer = null;
-        if (pendingArgs) {
-          const callArgs = pendingArgs;
-          pendingArgs = null;
-          lastRun = Date.now();
-          fn(...callArgs);
-        }
-      }, waitMs - elapsed);
-    }
-  };
-}
-
 function pushStateToPreviewIframe(statePayload, { forceRemount = false } = {}) {
   try {
     el.stagePreview?.contentWindow?.postMessage(
@@ -389,8 +305,11 @@ function pushStateToPreviewIframe(statePayload, { forceRemount = false } = {}) {
   }
 }
 
-async function applyConfigPatch(patch, { replay = false } = {}) {
+async function applyConfigPatch(patch, { replay = false, skipUndo = false } = {}) {
   try {
+    if (!skipUndo && patch?.display && currentState?.config?.display) {
+      pushUndoSnapshot(currentState.config.display);
+    }
     const res = await postJson('/api/config', patch);
     if (res?.state) {
       const disp = res.state.config?.display || {};
@@ -401,16 +320,15 @@ async function applyConfigPatch(patch, { replay = false } = {}) {
         'textEffect' in patch.display
       );
       if (requestedNewField && disp.transition === undefined && disp.letterStyle === undefined) {
-        showToast('Servidor antigo rodando! Feche a janela preta e abra iniciar.bat novamente.');
+        showToast('Servidor antigo rodando! Feche a janela preta e abra iniciar.bat novamente.', 'error');
       }
       renderState(res.state);
-      pushStateToPreviewIframe(res.state, { forceRemount: replay });
     }
     if (replay) {
-      replayCurrentAnimation();
+      await replayCurrentAnimation();
     }
-  } catch {
-    showToast('Erro de comunicação com o servidor local.');
+  } catch (err) {
+    showToast(err?.message || 'Erro de comunicação com o servidor local.', 'error');
   }
 }
 
@@ -438,7 +356,9 @@ function setActiveTab(tabName) {
   el.studioShell.dataset.activeTab = target;
 
   document.querySelectorAll('.studio-nav .nav-item[data-tab]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.tab === target);
+    const active = btn.dataset.tab === target;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   document.querySelectorAll('.studio-dock .dock-panel').forEach((panel) => {
     panel.classList.toggle('is-active', panel.dataset.panel === target);
@@ -450,9 +370,6 @@ function setActiveTab(tabName) {
     // ignore storage errors
   }
 
-  if (target === 'integration' && !triggerCodeLoaded) {
-    loadTriggerPreview();
-  }
   if (target === 'docs' && el.docsFrame && !el.docsFrame.dataset.loaded) {
     el.docsFrame.src = '/docs?embed=1';
     el.docsFrame.dataset.loaded = '1';
@@ -710,28 +627,28 @@ async function runQuickConnect() {
 }
 
 async function replayCurrentAnimation() {
+  // CRITICAL LIVE SAFETY: Never hijack a live Holyrics session into Simulator Mode!
   if (currentState?.liveSlide?.visible) {
-    // Re-trigger simulator or resend current slide text briefly to preview transition live
-    const cur = currentState.liveSlide;
-    if (currentState.simulatorMode || currentSimIdx >= 0) {
-      await postJson('/api/simulator/slide', { text: '', visible: false });
-      setTimeout(() => {
-        postJson('/api/simulator/slide', {
-          text: cur.parsed?.rawText || cur.parsed?.cleanText || 'COM A CHAMA\nACESA',
-          title: cur.title || 'Prévia de Transição',
-          slideNumber: cur.slideNumber || 1,
-          totalSlides: cur.totalSlides || 1,
-          itemType: cur.itemType || 'song',
-          visible: true,
-          preset: cur.explicitPreset || null
-        });
-      }, 210);
+    try {
+      const res = await postJson('/api/stage/replay', {});
+      if (res?.state) {
+        renderState(res.state);
+        pushStateToPreviewIframe(res.state, { forceRemount: true });
+      }
+      return;
+    } catch (err) {
+      showToast(err?.message || 'Erro ao re-animar slide', 'error');
       return;
     }
   }
-  // If nothing is on screen yet, show a simulator slide so the user sees the transition immediately
-  const idx = currentSimIdx >= 0 ? currentSimIdx : 0;
-  await triggerSimSlide(idx);
+
+  // Only auto-trigger a demo slide when Simulator Mode is already active or Holyrics is disconnected
+  if (currentState?.simulatorMode || currentState?.connectionStatus?.state !== 'connected') {
+    const idx = currentSimIdx >= 0 ? currentSimIdx : 0;
+    await triggerSimSlide(idx);
+  } else {
+    showToast('Holyrics conectado! Exiba um slide no Holyrics para ver a transição ao vivo.');
+  }
 }
 
 function renderStaticGrids() {
@@ -960,7 +877,7 @@ function highlightSimItem() {
 }
 
 function renderMotionGallery(items, selectedFile, isMediaMode) {
-  const sig = JSON.stringify((items || []).map(i => `${i.file}:${i.thumbUrl || ''}`));
+  const sig = JSON.stringify((items || []).map(i => `${i.file}:${i.label}:${i.thumbUrl || ''}:${i.builtin ? '1' : '0'}`));
   if (sig !== lastGallerySig) {
     lastGallerySig = sig;
     el.motionGallery.replaceChildren();
@@ -968,14 +885,16 @@ function renderMotionGallery(items, selectedFile, isMediaMode) {
     if (!items || items.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'muted';
-      empty.textContent = 'Nenhum vídeo ou imagem em public/backgrounds/. Adicione arquivos .mp4/.webm/.jpg/.png e clique em Atualizar Vídeos.';
+      empty.textContent = 'Nenhum vídeo ou imagem em public/backgrounds/. Arraste arquivos acima ou clique em Adicionar Vídeo.';
       el.motionGallery.appendChild(empty);
     } else {
       items.forEach((item) => {
-        const card = document.createElement('button');
-        card.type = 'button';
+        const card = document.createElement('div');
         card.className = 'media-card';
         card.dataset.mediaFile = item.file;
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Selecionar fundo ${item.label}`);
 
         const thumb = document.createElement('div');
         thumb.className = 'media-thumb';
@@ -998,6 +917,94 @@ function renderMotionGallery(items, selectedFile, isMediaMode) {
         pill.textContent = item.kind === 'video' ? 'LOOP' : 'IMG';
         thumb.appendChild(pill);
 
+        // Rename & Delete tools for user-uploaded media
+        if (!item.builtin) {
+          const tools = document.createElement('div');
+          tools.className = 'media-card-tools';
+
+          const btnRen = document.createElement('button');
+          btnRen.type = 'button';
+          btnRen.className = 'media-tool-btn';
+          btnRen.title = 'Renomear mídia';
+          btnRen.setAttribute('aria-label', `Renomear ${item.label}`);
+          btnRen.textContent = '✎';
+          btnRen.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            const newName = await openPromptDialog({
+              title: 'Renomear Mídia',
+              message: `Informe o novo nome para "${item.file}":`,
+              initialValue: item.label,
+              placeholder: 'Ex.: Adoração Azul',
+              confirmLabel: 'Renomear'
+            });
+            if (!newName) return;
+            try {
+              const res = await postJson('/api/backgrounds/rename', { file: item.file, newName });
+              if (res?.state) renderState(res.state);
+              showToast(`Mídia renomeada para "${res.file}"!`);
+            } catch (err) {
+              showToast(err?.message || 'Erro ao renomear mídia', 'error');
+            }
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'media-tool-btn is-danger';
+          btnDel.title = 'Excluir mídia';
+          btnDel.setAttribute('aria-label', `Excluir ${item.label}`);
+          btnDel.textContent = '🗑';
+          btnDel.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            const usedBy = (currentState?.config?.profiles || [])
+              .filter(p => (p.backgrounds || []).includes(`custom-media:${item.file}`))
+              .map(p => p.name);
+            const warnMsg = usedBy.length > 0
+              ? `Este arquivo é usado nos Temas: ${usedBy.join(', ')}. Deseja excluir "${item.file}" mesmo assim?`
+              : `Deseja excluir permanentemente o arquivo "${item.file}"?`;
+            const ok = await openConfirmDialog({
+              title: 'Excluir Mídia Local',
+              message: warnMsg,
+              confirmLabel: 'Excluir',
+              danger: true
+            });
+            if (!ok) return;
+            try {
+              const res = await deleteJson(`/api/backgrounds/${encodeURIComponent(item.file)}`);
+              if (res?.state) renderState(res.state);
+              showToast(`Mídia "${item.label}" excluída.`);
+            } catch (err) {
+              showToast(err?.message || 'Erro ao excluir mídia', 'error');
+            }
+          });
+
+          tools.append(btnRen, btnDel);
+          thumb.appendChild(tools);
+        }
+
+        // Hover lightweight video preview for motion backgrounds
+        if (item.kind === 'video') {
+          let previewVid = null;
+          card.addEventListener('mouseenter', () => {
+            if (previewVid) return;
+            previewVid = document.createElement('video');
+            previewVid.src = item.url;
+            previewVid.muted = true;
+            previewVid.loop = true;
+            previewVid.playsInline = true;
+            previewVid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;';
+            thumb.appendChild(previewVid);
+            previewVid.play().catch(() => {});
+          });
+          card.addEventListener('mouseleave', () => {
+            if (!previewVid) return;
+            previewVid.pause();
+            previewVid.removeAttribute('src');
+            previewVid.load();
+            previewVid.remove();
+            previewVid = null;
+          });
+        }
+
         const info = document.createElement('div');
         info.className = 'media-card-info';
         const title = document.createElement('div');
@@ -1012,13 +1019,20 @@ function renderMotionGallery(items, selectedFile, isMediaMode) {
         card.appendChild(thumb);
         card.appendChild(info);
 
-        card.addEventListener('click', () => {
+        const selectCard = () => {
           applyConfigPatch({
             display: {
               background: 'custom-media',
               customMedia: item.file
             }
           });
+        };
+        card.addEventListener('click', selectCard);
+        card.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            selectCard();
+          }
         });
         el.motionGallery.appendChild(card);
       });
@@ -1117,21 +1131,24 @@ async function uploadBackgroundFiles(fileList) {
           : 'Enviando vídeo...';
       }
 
-      const res = await fetch(`/api/backgrounds/upload?filename=${encodeURIComponent(file.name)}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': file.type || 'application/octet-stream',
-          'X-File-Name': encodeURIComponent(file.name)
-        },
-        body: file
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        if (res.status === 413 && /64KB/i.test(data.error || '')) {
-          lastError = 'Servidor antigo em execução! Feche a janela preta e abra iniciar.bat novamente para enviar vídeos.';
-        } else {
-          lastError = data.error || `Falha ao enviar "${file.name}".`;
-        }
+      if (el.uploadProgressWrap) el.uploadProgressWrap.hidden = false;
+      let data = {};
+      try {
+        data = await uploadBinaryWithProgress(
+          `/api/backgrounds/upload?filename=${encodeURIComponent(file.name)}`,
+          file,
+          file.type || 'application/octet-stream',
+          (pct) => {
+            if (el.uploadProgressBar) el.uploadProgressBar.style.width = `${pct}%`;
+            if (el.uploadProgressText) el.uploadProgressText.textContent = `${file.name} • ${pct}%`;
+          }
+        );
+      } catch (err) {
+        lastError = err?.message || `Falha ao enviar "${file.name}".`;
+        continue;
+      }
+      if (!data.ok) {
+        lastError = data.error || `Falha ao enviar "${file.name}".`;
         continue;
       }
 
@@ -1182,18 +1199,28 @@ async function uploadBackgroundFiles(fileList) {
     if (el.btnAddVideo) el.btnAddVideo.disabled = false;
     if (el.btnAddVideoLabel) el.btnAddVideoLabel.textContent = 'Adicionar Vídeo';
     if (el.inputAddVideo) el.inputAddVideo.value = '';
+    if (el.uploadProgressWrap) el.uploadProgressWrap.hidden = true;
+    if (el.uploadProgressBar) el.uploadProgressBar.style.width = '0%';
   }
 }
 
 function renderUrlSummary(urls) {
+  const sig = JSON.stringify(urls || {});
+  if (sig === lastUrlsSig) return;
+  lastUrlsSig = sig;
   el.urlSummary.replaceChildren();
   const baseLocal = urls?.local || window.location.origin;
   const entries = [
     { label: 'Telão (Tela Cheia)', url: `${baseLocal}/stage` },
-    { label: 'OBS Local (Transparente)', url: `${baseLocal}/stage?bg=transparent` }
+    { label: 'Retorno de Palco (Confidence Monitor)', url: `${baseLocal}/retorno` },
+    { label: 'OBS Local (Transparente)', url: `${baseLocal}/stage?bg=transparent` },
+    { label: 'OBS Lower-Third (Rodapé Broadcast)', url: `${baseLocal}/stage?bg=transparent&layout=lower-third` },
+    { label: 'Chroma Key Verde (ATEM / HDMI)', url: `${baseLocal}/stage?bg=chroma-green` },
+    { label: 'Stream Deck / Companion (Blackout)', url: `${baseLocal}/api/quick/blackout` }
   ];
   (urls?.lan || []).slice(0, 2).forEach((iface) => {
     entries.push({ label: `OBS Rede (${iface.name})`, url: `${iface.baseUrl}/stage?bg=transparent` });
+    entries.push({ label: `Retorno Rede (${iface.name})`, url: `${iface.baseUrl}/retorno` });
   });
 
   entries.forEach((item) => {
@@ -1465,66 +1492,70 @@ function renderState(state) {
     currentSimIdx = -1;
   }
   highlightSimItem();
-  if (display.background === 'custom-media' && backgrounds?.length > 0 && (!display.customMedia || !backgrounds.includes(display.customMedia))) {
-    postJson('/api/config', { display: { customMedia: backgrounds[0] } });
+  if (!autoPersistedMedia && display.background === 'custom-media' && backgrounds?.length > 0 && (!display.customMedia || !backgrounds.includes(display.customMedia))) {
+    autoPersistedMedia = true;
+    postJson('/api/config', { display: { customMedia: backgrounds[0] } }).catch(() => {});
   }
 
   const scrimPct = Math.round((effDisplay.scrimOpacity ?? 0.35) * 100);
-  el.rangeScrim.value = String(scrimPct);
-  el.scrimVal.textContent = `${scrimPct}%`;
+  if (document.activeElement !== el.rangeScrim) {
+    el.rangeScrim.value = String(scrimPct);
+    el.scrimVal.textContent = `${scrimPct}%`;
+  }
 
   const videoRate = Number(effDisplay.videoPlaybackRate ?? 1);
-  if (el.rangeVideoSpeed && el.videoSpeedVal) {
+  if (el.rangeVideoSpeed && el.videoSpeedVal && document.activeElement !== el.rangeVideoSpeed) {
     el.rangeVideoSpeed.value = String(videoRate);
     el.videoSpeedVal.textContent = `${videoRate.toFixed(2)}x`;
   }
 
   const accent = (effDisplay.accentColor || '#E5192D').toUpperCase();
-  el.inputAccentCustom.value = accent;
+  if (document.activeElement !== el.inputAccentCustom) {
+    el.inputAccentCustom.value = accent;
+  }
   el.accentSwatches.querySelectorAll('.swatch').forEach((s) => {
-    s.classList.toggle('is-active', s.dataset.color.toUpperCase() === accent);
+    const active = s.dataset.color.toUpperCase() === accent;
+    s.classList.toggle('is-active', active);
+    s.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
 
   el.selectSpeed.value = effDisplay.animationSpeed || 'normal';
   el.selectContentFilter.value = display.contentFilter || 'songs-and-bible';
   el.selectTextCase.value = effDisplay.textCase || 'uppercase';
   el.selectTextEffect.value = effDisplay.textEffect || 'shadow';
-  el.rangeFontScale.value = String(effDisplay.fontScale || 100);
-  el.fontScaleVal.textContent = `${effDisplay.fontScale || 100}%`;
+  if (el.selectVerticalAlign) el.selectVerticalAlign.value = effDisplay.verticalAlign || 'center';
+  if (el.selectImageFit) el.selectImageFit.value = effDisplay.imageFitMode || 'framed';
+  if (el.checkPerfMode) el.checkPerfMode.checked = Boolean(effDisplay.performanceMode);
+  if (document.activeElement !== el.rangeFontScale) {
+    el.rangeFontScale.value = String(effDisplay.fontScale || 100);
+    el.fontScaleVal.textContent = `${effDisplay.fontScale || 100}%`;
+  }
 
-  // LAN URLs & bottom statusbar OBS status
+  // Update Blackout ARIA & Transport safety indicator
+  if (el.btnBlackout) {
+    el.btnBlackout.setAttribute('aria-pressed', blackout ? 'true' : 'false');
+  }
+  const simTransportDisabled = !simulatorMode && connectionStatus?.state === 'connected';
+  if (el.btnSimPrev) el.btnSimPrev.disabled = simTransportDisabled;
+  if (el.btnSimNext) el.btnSimNext.disabled = simTransportDisabled;
+
+  // LAN URLs
   const lanList = urls?.lan || [];
   if (lanList.length > 0) {
     el.btnCopyObsLan.hidden = false;
     el.btnCopyObsLan.dataset.url = `${lanList[0].baseUrl}/stage?bg=transparent`;
-    if (el.sbObsLan) {
-      el.sbObsLan.textContent = 'CONECTADO';
-      el.sbObsLan.className = 'sb-ok';
-    }
   } else {
     el.btnCopyObsLan.hidden = true;
-    if (el.sbObsLan) {
-      el.sbObsLan.textContent = 'LOCAL';
-      el.sbObsLan.className = 'sb-val';
-    }
   }
   el.btnCopyObsLocal.dataset.url = `${urls?.local || window.location.origin}/stage?bg=transparent`;
   renderUrlSummary(urls);
-  syncTriggerHostOptions(urls);
   renderConnectionHero(state);
+  renderLiveExtras(state);
+  pushStateToPreviewIframe(state, { forceRemount: false });
 
   // Hydrate Holyrics form once
-  if (el.tokenHint) {
-    el.tokenHint.textContent = holyrics.hasToken ? `(salvo: ${holyrics.tokenHint})` : '(não configurado)';
-  }
   if (!formHydrated) {
     if (el.inputPluginUrl) el.inputPluginUrl.value = holyrics.pluginUrl || holyrics.htmlViewUrl || '';
-    if (el.inputHost) el.inputHost.value = holyrics.host || '127.0.0.1';
-    if (el.inputPort) el.inputPort.value = String(holyrics.port || 8091);
-    if (el.inputPoll) el.inputPoll.value = String(holyrics.pollIntervalMs || 150);
-    if (el.checkEnabled) el.checkEnabled.checked = holyrics.enabled !== false;
-    if (el.checkCpFallback) el.checkCpFallback.checked = Boolean(holyrics.useCpInfoFallback);
-    if (el.inputHtmlViewUrl) el.inputHtmlViewUrl.value = holyrics.htmlViewUrl || '';
     formHydrated = true;
   }
 }
@@ -1674,10 +1705,14 @@ function bindEvents() {
       const title = el.inputSongTitle.value.trim();
       const profileId = el.selectSongProfile.value;
       if (!title || !profileId) return;
-      const res = await postJson('/api/profiles/song-link', { title, profileId });
-      if (res?.state) renderState(res.state);
-      el.inputSongTitle.value = '';
-      showToast(`Música "${title}" vinculada!`);
+      try {
+        const res = await postJson('/api/profiles/song-link', { title, profileId });
+        if (res?.state) renderState(res.state);
+        el.inputSongTitle.value = '';
+        showToast(`Música "${title}" vinculada!`);
+      } catch (err) {
+        showToast(err?.message || 'Erro ao vincular música', 'error');
+      }
     });
   }
 
@@ -1685,9 +1720,23 @@ function bindEvents() {
     el.profileEditorForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const readChecked = (container) => [...container.querySelectorAll('input[type="checkbox"]:checked')].map(i => i.value);
+      const name = el.peName.value.trim();
+      if (!name) {
+        showToast('Informe um nome válido para o Tema.', 'error');
+        el.peName.focus();
+        return;
+      }
+      const backgrounds = readChecked(el.peBackgrounds);
+      const presets = readChecked(el.pePresets);
+      const letterStyles = readChecked(el.peLetters);
+      const transitions = readChecked(el.peTransitions);
+      if (!backgrounds.length || !presets.length || !letterStyles.length || !transitions.length) {
+        showToast('Selecione pelo menos 1 fundo, 1 layout, 1 estilo de letra e 1 transição.', 'error');
+        return;
+      }
       const profile = {
         id: el.peId.value.trim() || undefined,
-        name: el.peName.value.trim(),
+        name,
         description: el.peDesc.value.trim(),
         accentColor: el.peColor.value,
         animationSpeed: el.peSpeed.value,
@@ -1698,29 +1747,46 @@ function bindEvents() {
         scrimOpacity: el.peScrim ? Number(el.peScrim.value) / 100 : 0.35,
         varyOnSlide: el.peVarySlide.checked,
         varyBgOnSong: el.peVarySong.checked,
-        backgrounds: readChecked(el.peBackgrounds),
-        presets: readChecked(el.pePresets),
-        letterStyles: readChecked(el.peLetters),
-        transitions: readChecked(el.peTransitions)
+        backgrounds,
+        presets,
+        letterStyles,
+        transitions
       };
-      const res = await postJson('/api/profiles', { profile });
-      if (res?.state) renderState(res.state);
-      el.profileEditor.hidden = true;
-      showToast(`Predefinição "${profile.name}" salva!`);
+      try {
+        const res = await postJson('/api/profiles', { profile });
+        if (res?.state) renderState(res.state);
+        el.profileEditor.hidden = true;
+        showToast(`Tema "${profile.name}" salvo!`);
+      } catch (err) {
+        showToast(err?.message || 'Erro ao salvar Tema', 'error');
+      }
     });
   }
 
   el.btnToggleSafe.addEventListener('click', () => {
     safeGuideEnabled = !safeGuideEnabled;
     el.btnToggleSafe.classList.toggle('is-active', safeGuideEnabled);
-    el.stagePreview.src = safeGuideEnabled ? '/stage?safe=1' : '/stage';
+    el.btnToggleSafe.setAttribute('aria-pressed', safeGuideEnabled ? 'true' : 'false');
+    try {
+      el.stagePreview?.contentWindow?.postMessage(
+        { type: 'kinetic-safe-guide', enabled: safeGuideEnabled },
+        window.location.origin
+      );
+    } catch {
+      // ignore
+    }
   });
 
   el.btnReplayTransition.addEventListener('click', replayCurrentAnimation);
   el.btnTestTransitionPanel.addEventListener('click', replayCurrentAnimation);
 
-  el.btnBlackout.addEventListener('click', () => {
-    postJson('/api/blackout', { enabled: !currentState?.blackout });
+  el.btnBlackout.addEventListener('click', async () => {
+    try {
+      const res = await postJson('/api/blackout', { enabled: !currentState?.blackout });
+      if (res?.state) renderState(res.state);
+    } catch (err) {
+      showToast(err?.message || 'Erro ao alternar Blackout', 'error');
+    }
   });
 
   el.btnCopyObsLocal.addEventListener('click', () => {
@@ -1744,9 +1810,28 @@ function bindEvents() {
     });
   }
 
+  if (el.mediaDropzone) {
+    ['dragenter', 'dragover'].forEach((evName) => {
+      el.mediaDropzone.addEventListener(evName, (ev) => {
+        ev.preventDefault();
+        el.mediaDropzone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evName) => {
+      el.mediaDropzone.addEventListener(evName, (ev) => {
+        ev.preventDefault();
+        el.mediaDropzone.classList.remove('is-dragover');
+      });
+    });
+    el.mediaDropzone.addEventListener('drop', (ev) => {
+      const dropped = ev.dataTransfer?.files;
+      if (dropped?.length) uploadBackgroundFiles(dropped);
+    });
+  }
+
   el.btnRefreshMedia.addEventListener('click', async () => {
     try {
-      const res = await fetch('/api/backgrounds');
+      const res = await fetch('/api/backgrounds?refresh=1');
       const data = await res.json();
       if (currentState) {
         currentState.backgrounds = data.backgrounds || [];
@@ -1755,12 +1840,17 @@ function bindEvents() {
       }
       showToast(`${(data.backgroundItems || []).length} fundo(s) encontrado(s)!`);
     } catch {
-      showToast('Erro ao atualizar lista de vídeos.');
+      showToast('Erro ao atualizar lista de vídeos.', 'error');
     }
   });
 
-  el.toggleSimulator.addEventListener('change', () => {
-    postJson('/api/simulator/mode', { enabled: el.toggleSimulator.checked });
+  el.toggleSimulator.addEventListener('change', async () => {
+    try {
+      const res = await postJson('/api/simulator/mode', { enabled: el.toggleSimulator.checked });
+      if (res?.state) renderState(res.state);
+    } catch (err) {
+      showToast(err?.message || 'Erro ao alternar Simulador', 'error');
+    }
   });
 
   el.btnSimPrev.addEventListener('click', () => {
@@ -1773,10 +1863,21 @@ function bindEvents() {
     triggerSimSlide(nextIdx);
   });
 
-  el.btnSimHide.addEventListener('click', () => {
-    currentSimIdx = -1;
-    highlightSimItem();
-    postJson('/api/simulator/slide', { text: '', visible: false });
+  el.btnSimHide.addEventListener('click', async () => {
+    try {
+      if (currentState?.simulatorMode) {
+        currentSimIdx = -1;
+        highlightSimItem();
+        const res = await postJson('/api/simulator/slide', { text: '', visible: false });
+        if (res?.state) renderState(res.state);
+      } else {
+        const nextMode = currentState?.projectionMode === 'clear-text' ? 'live' : 'clear-text';
+        const res = await postJson('/api/projection-mode', { mode: nextMode });
+        if (res?.state) renderState(res.state);
+      }
+    } catch (err) {
+      showToast(err?.message || 'Erro ao ocultar texto', 'error');
+    }
   });
 
   if (el.customSimType && el.customSimRef) {
@@ -1785,46 +1886,121 @@ function bindEvents() {
     });
   }
 
-  el.btnSimSendCustom.addEventListener('click', () => {
+  const sendQuickProjection = async () => {
     const text = el.customSimText.value;
     if (!text.trim()) return;
+    if (!currentState?.simulatorMode && currentState?.connectionStatus?.state === 'connected') {
+      const ok = await openConfirmDialog({
+        title: 'Pausar Holyrics para Projeção Rápida?',
+        message: 'O Holyrics está conectado ao vivo. Projetar texto manual ativará o Modo Simulador temporariamente até você desativá-lo.',
+        confirmLabel: 'Projetar Agora'
+      });
+      if (!ok) return;
+    }
     currentSimIdx = -1;
     highlightSimItem();
     const isBible = el.customSimType?.value === 'bible';
     const ref = el.customSimRef?.value.trim() || '';
-    postJson('/api/simulator/slide', {
-      text,
-      title: isBible ? (ref || 'Bíblia') : 'Texto Personalizado',
-      itemType: isBible ? 'bible' : 'song',
-      visible: true,
-      preset: isBible ? 'clean-editorial' : null
-    });
+    try {
+      const res = await postJson('/api/simulator/slide', {
+        text,
+        title: isBible ? (ref || 'Bíblia') : 'Texto Personalizado',
+        itemType: isBible ? 'bible' : 'song',
+        visible: true,
+        preset: isBible ? 'clean-editorial' : null
+      });
+      if (res?.state) renderState(res.state);
+    } catch (err) {
+      showToast(err?.message || 'Erro ao projetar texto', 'error');
+    }
+  };
+
+  el.btnSimSendCustom.addEventListener('click', sendQuickProjection);
+  el.customSimText?.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      sendQuickProjection();
+    }
   });
 
   if (el.btnResetOverrides) {
     el.btnResetOverrides.addEventListener('click', async () => {
-      const res = await postJson('/api/overrides/reset', {});
-      if (res?.state) {
-        renderState(res.state);
-        pushStateToPreviewIframe(res.state, { forceRemount: true });
+      try {
+        const res = await postJson('/api/overrides/reset', {});
+        if (res?.state) {
+          renderState(res.state);
+          pushStateToPreviewIframe(res.state, { forceRemount: true });
+        }
+        showToast('Padrões do Tema restaurados!');
+      } catch (err) {
+        showToast(err?.message || 'Erro ao restaurar Tema', 'error');
       }
-      showToast('Padrões da predefinição restaurados!');
     });
   }
 
   window.addEventListener('keydown', (e) => {
-    const tag = (e.target?.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
-    // Quick studio tab shortcuts (1..6 and ? for docs)
-    if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key >= '1' && e.key <= '6') {
-      const tab = TAB_KEYS[Number(e.key) - 1];
-      if (tab) setActiveTab(tab);
+    // Global Ctrl+K Command Palette & Undo/Redo
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openCommandPalette();
       return;
     }
-    if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key === '?') {
-      setActiveTab('docs');
+
+    const tag = (e.target?.tagName || '').toLowerCase();
+    const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(e.target?.isContentEditable);
+
+    if (e.key === 'Escape') {
+      const cmdBackdrop = document.getElementById('cmd-palette-backdrop');
+      if (cmdBackdrop && !cmdBackdrop.hidden) {
+        cmdBackdrop.hidden = true;
+        return;
+      }
+      if (el.profileEditor && !el.profileEditor.hidden) {
+        el.profileEditor.hidden = true;
+        return;
+      }
+    }
+
+    if (isEditable) return;
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      performUndo();
       return;
+    }
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+      e.preventDefault();
+      performRedo();
+      return;
+    }
+
+    // Live cabin shortcuts
+    if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'b') {
+        e.preventDefault();
+        el.btnBlackout?.click();
+        return;
+      }
+      if (k === 'r') {
+        e.preventDefault();
+        replayCurrentAnimation();
+        return;
+      }
+      if (k === 'h') {
+        e.preventDefault();
+        el.btnSimHide?.click();
+        return;
+      }
+      if (e.key >= '1' && e.key <= '6') {
+        const tab = TAB_KEYS[Number(e.key) - 1];
+        if (tab) setActiveTab(tab);
+        return;
+      }
+      if (e.key === '?') {
+        setActiveTab('docs');
+        return;
+      }
     }
 
     if (!currentState?.simulatorMode) return;
@@ -1836,27 +2012,29 @@ function bindEvents() {
   });
 
   const sendScrimLive = createLiveThrottle((val) => {
-    applyConfigPatch({ display: { scrimOpacity: val / 100 } });
-  }, 40);
+    applyConfigPatch({ display: { scrimOpacity: val / 100 } }, { skipUndo: true });
+  }, 55);
   el.rangeScrim.addEventListener('input', () => {
     const val = Number(el.rangeScrim.value);
     el.scrimVal.textContent = `${val}%`;
     sendScrimLive(val);
   });
   el.rangeScrim.addEventListener('change', () => {
+    sendScrimLive.cancel();
     applyConfigPatch({ display: { scrimOpacity: Number(el.rangeScrim.value) / 100 } });
   });
 
   if (el.rangeVideoSpeed && el.videoSpeedVal) {
     const sendVideoSpeedLive = createLiveThrottle((rate) => {
-      applyConfigPatch({ display: { videoPlaybackRate: rate } });
-    }, 40);
+      applyConfigPatch({ display: { videoPlaybackRate: rate } }, { skipUndo: true });
+    }, 55);
     el.rangeVideoSpeed.addEventListener('input', () => {
       const rate = Number(el.rangeVideoSpeed.value);
       el.videoSpeedVal.textContent = `${rate.toFixed(2)}x`;
       sendVideoSpeedLive(rate);
     });
     el.rangeVideoSpeed.addEventListener('change', () => {
+      sendVideoSpeedLive.cancel();
       const rate = Number(el.rangeVideoSpeed.value);
       el.videoSpeedVal.textContent = `${rate.toFixed(2)}x`;
       applyConfigPatch({ display: { videoPlaybackRate: rate } });
@@ -1869,12 +2047,13 @@ function bindEvents() {
     });
   });
   const sendColorLive = createLiveThrottle((color) => {
-    applyConfigPatch({ display: { accentColor: color } });
-  }, 40);
+    applyConfigPatch({ display: { accentColor: color } }, { skipUndo: true });
+  }, 55);
   el.inputAccentCustom.addEventListener('input', () => {
     sendColorLive(el.inputAccentCustom.value);
   });
   el.inputAccentCustom.addEventListener('change', () => {
+    sendColorLive.cancel();
     applyConfigPatch({ display: { accentColor: el.inputAccentCustom.value } });
   });
 
@@ -1894,15 +2073,28 @@ function bindEvents() {
     applyConfigPatch({ display: { textEffect: el.selectTextEffect.value } });
   });
 
+  el.selectVerticalAlign?.addEventListener('change', () => {
+    applyConfigPatch({ display: { verticalAlign: el.selectVerticalAlign.value } });
+  });
+
+  el.selectImageFit?.addEventListener('change', () => {
+    applyConfigPatch({ display: { imageFitMode: el.selectImageFit.value } });
+  });
+
+  el.checkPerfMode?.addEventListener('change', () => {
+    applyConfigPatch({ display: { performanceMode: Boolean(el.checkPerfMode.checked) } });
+  });
+
   const sendFontScaleLive = createLiveThrottle((scaleVal) => {
-    applyConfigPatch({ display: { fontScale: scaleVal } });
-  }, 40);
+    applyConfigPatch({ display: { fontScale: scaleVal } }, { skipUndo: true });
+  }, 55);
   el.rangeFontScale.addEventListener('input', () => {
     const scaleVal = Number(el.rangeFontScale.value);
     el.fontScaleVal.textContent = `${scaleVal}%`;
     sendFontScaleLive(scaleVal);
   });
   el.rangeFontScale.addEventListener('change', () => {
+    sendFontScaleLive.cancel();
     applyConfigPatch({ display: { fontScale: Number(el.rangeFontScale.value) } });
   });
 
@@ -1913,34 +2105,9 @@ function bindEvents() {
         if (res?.state) renderState(res.state);
         if (el.testResult) el.testResult.hidden = true;
         showToast('Desconectado do Holyrics.');
-      } catch {
-        showToast('Erro ao desconectar.');
+      } catch (err) {
+        showToast(err?.message || 'Erro ao desconectar.', 'error');
       }
-    });
-  }
-
-  if (el.selectTriggerHost) {
-    el.selectTriggerHost.addEventListener('change', () => {
-      updateAllowedHostLabels();
-      loadTriggerPreview();
-    });
-  }
-
-  if (el.btnCopyAllowedHost) {
-    el.btnCopyAllowedHost.addEventListener('click', () => {
-      copyText(getAllowedHostLines(), 'Endereços permitidos (cole no Holyrics)');
-    });
-  }
-
-  if (el.btnDownloadTrigger) {
-    el.btnDownloadTrigger.addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.href = getTriggerScriptUrl({ download: true });
-      link.download = 'conectar-holyrics-kinetic.js';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      showToast('Download de conectar-holyrics-kinetic.js iniciado!');
     });
   }
 
@@ -1954,98 +2121,56 @@ function bindEvents() {
   if (el.btnTestHolyrics) {
     el.btnTestHolyrics.addEventListener('click', async () => {
       const pluginUrl = el.inputPluginUrl ? el.inputPluginUrl.value.trim() : '';
+      el.btnTestHolyrics.disabled = true;
       if (el.testResult) {
         el.testResult.hidden = false;
         el.testResult.className = 'diagnostic-box';
         el.testResult.textContent = 'Testando conexão com o Plugin Holyrics...';
       }
-      const payload = {
-        holyrics: {
-          pluginUrl
+      try {
+        const res = await postJson('/api/holyrics/test', { holyrics: { pluginUrl } });
+        if (el.testResult) {
+          el.testResult.className = `diagnostic-box ${res.ok ? 'is-ok' : 'is-error'}`;
+          el.testResult.textContent = res.message || (res.ok ? 'Conectado!' : 'Falha na conexão.');
         }
-      };
-      const res = await postJson('/api/holyrics/test', payload);
-      if (el.testResult) {
-        el.testResult.className = `diagnostic-box ${res.ok ? 'is-ok' : 'is-error'}`;
-        el.testResult.textContent = res.message || (res.ok ? 'Conectado!' : 'Falha na conexão.');
+      } catch (err) {
+        if (el.testResult) {
+          el.testResult.className = 'diagnostic-box is-error';
+          el.testResult.textContent = err?.message || 'Erro ao testar conexão com o servidor local.';
+        }
+      } finally {
+        el.btnTestHolyrics.disabled = false;
       }
-    });
-  }
-
-  if (el.btnCopyTrigger) {
-    el.btnCopyTrigger.addEventListener('click', async () => {
-      try {
-        const res = await fetch(getTriggerScriptUrl());
-        if (!res.ok) throw new Error('Script indisponível');
-        const code = await res.text();
-        await copyText(code, 'Script do Botão Conectar Kinetic');
-      } catch {
-        showToast('Não foi possível carregar o script do botão.');
-      }
-    });
-  }
-
-  if (el.btnCopyStartup) {
-    el.btnCopyStartup.addEventListener('click', async () => {
-      try {
-        const res = await fetch(getHolyricsScriptUrl('startup'));
-        if (!res.ok) throw new Error('Script indisponível');
-        const code = await res.text();
-        await copyText(code, 'Script de Startup (Auto-Conexão)');
-      } catch {
-        showToast('Não foi possível carregar o script de Startup.');
-      }
-    });
-  }
-
-  if (el.btnDownloadStartup) {
-    el.btnDownloadStartup.addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.href = getHolyricsScriptUrl('startup', { download: true });
-      link.download = 'startup-holyrics-kinetic.js';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      showToast('Download de startup-holyrics-kinetic.js iniciado!');
-    });
-  }
-
-  if (el.btnCopyControlScript) {
-    el.btnCopyControlScript.addEventListener('click', async () => {
-      try {
-        const res = await fetch(getHolyricsScriptUrl('control'));
-        if (!res.ok) throw new Error('Script indisponível');
-        const code = await res.text();
-        await copyText(code, 'Script do Botão Controlar Kinetic');
-      } catch {
-        showToast('Não foi possível carregar o script de Controle.');
-      }
-    });
-  }
-
-  if (el.btnDownloadControlScript) {
-    el.btnDownloadControlScript.addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.href = getHolyricsScriptUrl('control', { download: true });
-      link.download = 'controlar-holyrics-kinetic.js';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      showToast('Download de controlar-holyrics-kinetic.js iniciado!');
-    });
-  }
-
-  if (el.btnCopyHolyricsStageUrl) {
-    el.btnCopyHolyricsStageUrl.addEventListener('click', () => {
-      copyText(getHolyricsStageUrl(), 'URL do Telão para Item de URL no Holyrics');
     });
   }
 }
 
+function resetSseWatchdog() {
+  clearTimeout(sseWatchdog);
+  sseWatchdog = setTimeout(() => {
+    if (activeSse) {
+      try { activeSse.close(); } catch { /* ignore */ }
+      activeSse = null;
+    }
+    clearTimeout(sseReconnect);
+    sseReconnect = setTimeout(connectSse, 1500);
+  }, 35000);
+}
+
 function connectSse() {
-  const es = new EventSource('/api/events');
+  clearTimeout(sseReconnect);
+  if (activeSse) {
+    try { activeSse.close(); } catch { /* ignore */ }
+  }
+  const role = window.innerWidth <= 980 ? 'mobile' : 'control';
+  const es = new EventSource(`/api/events?role=${role}`);
+  activeSse = es;
+  resetSseWatchdog();
+
+  es.addEventListener('ping', resetSseWatchdog);
   for (const eventName of ['state', 'slide', 'config', 'status']) {
     es.addEventListener(eventName, (ev) => {
+      resetSseWatchdog();
       try {
         renderState(JSON.parse(ev.data));
       } catch {
@@ -2060,8 +2185,35 @@ function connectSse() {
       el.sbObsLocal.textContent = 'OFFLINE';
       el.sbObsLocal.className = 'sb-warn';
     }
+    if (es.readyState === EventSource.CLOSED) {
+      sseReconnect = setTimeout(connectSse, 2000);
+    }
   };
 }
+
+function setupPreviewScaler() {
+  if (!el.previewFrameWrap || typeof ResizeObserver !== 'function') return;
+  const updateScale = () => {
+    const w = el.previewFrameWrap.clientWidth || 294;
+    const scale = Math.max(0.08, w / 1920);
+    el.previewFrameWrap.style.setProperty('--preview-scale', String(Number(scale.toFixed(5))));
+  };
+  const ro = new ResizeObserver(updateScale);
+  ro.observe(el.previewFrameWrap);
+  updateScale();
+  el.stagePreview?.addEventListener('load', () => {
+    if (currentState) pushStateToPreviewIframe(currentState, { forceRemount: true });
+    if (safeGuideEnabled) {
+      el.stagePreview?.contentWindow?.postMessage({ type: 'kinetic-safe-guide', enabled: true }, window.location.origin);
+    }
+  });
+}
+
+window.addEventListener('pagehide', () => {
+  clearTimeout(sseWatchdog);
+  clearTimeout(sseReconnect);
+  if (activeSse) try { activeSse.close(); } catch { /* ignore */ }
+});
 
 async function measureInitialLatency() {
   try {
@@ -2080,23 +2232,9 @@ const PE_SAMPLE_SLIDES = [
   ['Tua graça', 'me basta']
 ];
 
-const PE_PRESET_SAMPLES = {
-  'brush-impact': { sample: 'ENCONTRO', cls: 'mini-brush-impact' },
-  'tech-eclipse': { sample: 'MEIA-NOITE', cls: 'mini-tech-eclipse' },
-  'wide-minimal': { sample: 'NECESSÁRIO', cls: 'mini-wide-minimal' },
-  'ribbon-red': { sample: 'CHAMA ACESA', cls: 'mini-ribbon-red' },
-  'mixed-editorial': { sample: 'O Filho Virá', cls: 'mini-mixed-editorial' },
-  'ribbon-contrast': { sample: 'FÉ NA TERRA', cls: 'mini-ribbon-contrast' },
-  'clean-editorial': { sample: 'ADORAÇÃO', cls: 'mini-clean-editorial' },
-  'kinetic-poster': { sample: 'PODEROSO', cls: 'mini-kinetic-poster' },
-  'worship-serif': { sample: 'Tua Graça', cls: 'mini-worship-serif' },
-  'neon-frame': { sample: 'GLÓRIA', cls: 'mini-neon-frame' },
-  'highlight-marker': { sample: 'SANTO É', cls: 'mini-highlight-marker' },
-  'staircase-flow': { sample: 'EXALTADO', cls: 'mini-staircase-flow' },
-  'cinema-bars': { sample: 'Rei dos Reis', cls: 'mini-cinema-bars' },
-  'split-duotone': { sample: 'ALELUIA', cls: 'mini-split-duotone' },
-  'glass-card': { sample: 'EM TUA LUZ', cls: 'mini-glass-card' }
-};
+const PE_PRESET_SAMPLES = Object.fromEntries(
+  PRESETS.filter(p => p.id !== 'auto').map(p => [p.id, { sample: p.sample, cls: p.miniClass }])
+);
 
 const PE_TRANSITION_ICONS = {
   'preset': '✦',
@@ -2536,6 +2674,23 @@ function buildProfileStagePreview(prof, isActive, mediaItems) {
 
 function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlide, mediaItems) {
   if (!el.profilesGrid) return;
+  const liveTitle = liveSlide?.title && !liveSlide.title.startsWith('Simulador') ? liveSlide.title : '';
+  if (el.btnFillCurrentSong) {
+    el.btnFillCurrentSong.hidden = !liveTitle;
+    if (liveTitle) {
+      el.btnFillCurrentSong.textContent = `Usar música atual: "${liveTitle}"`;
+    }
+  }
+
+  const nextSig = JSON.stringify({
+    activeProfileId,
+    profiles: profiles.map(p => `${p.id}:${p.name}:${p.accentColor}:${(p.backgrounds || []).join(',')}:${p.letterStyles.length}:${p.transitions.length}`),
+    songProfiles,
+    thumbs: (mediaItems || []).map(m => `${m.file}:${m.thumbUrl || ''}`)
+  });
+  if (nextSig === lastProfilesSig) return;
+  lastProfilesSig = nextSig;
+
   const savedScrollLeft = el.profilesGrid.scrollLeft;
   el.profilesGrid.replaceChildren();
 
@@ -2588,9 +2743,13 @@ function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlid
     card.style.setProperty('--profile-accent', prof.accentColor || '#E5192D');
 
     const activateProfile = async () => {
-      const res = await postJson('/api/profiles/activate', { profileId: prof.id });
-      if (res?.state) renderState(res.state);
-      showToast(`Predefinição "${prof.name}" ativada!`);
+      try {
+        const res = await postJson('/api/profiles/activate', { profileId: prof.id });
+        if (res?.state) renderState(res.state);
+        showToast(`Tema "${prof.name}" ativado!`);
+      } catch (err) {
+        showToast(err?.message || 'Erro ao ativar Tema', 'error');
+      }
     };
 
     const stage = buildProfileStagePreview(prof, isActive, mediaItems);
@@ -2643,8 +2802,17 @@ function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlid
     btnEdit.textContent = 'Personalizar';
     btnEdit.addEventListener('click', () => openProfileEditor(prof));
 
+    const btnDup = document.createElement('button');
+    btnDup.type = 'button';
+    btnDup.className = 'btn btn-xs btn-ghost';
+    btnDup.textContent = 'Duplicar';
+    btnDup.addEventListener('click', () => {
+      openProfileEditor({ ...prof, id: '', name: `${prof.name} (Cópia)`, builtin: false });
+    });
+
     actions.appendChild(btnActivate);
     actions.appendChild(btnEdit);
+    actions.appendChild(btnDup);
 
     if (!prof.builtin) {
       const btnDel = document.createElement('button');
@@ -2652,9 +2820,20 @@ function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlid
       btnDel.className = 'btn btn-xs btn-ghost';
       btnDel.textContent = 'Excluir';
       btnDel.addEventListener('click', async () => {
-        const res = await postJson('/api/profiles/delete', { profileId: prof.id });
-        if (res?.state) renderState(res.state);
-        showToast(`Predefinição "${prof.name}" removida.`);
+        const ok = await openConfirmDialog({
+          title: 'Excluir Tema',
+          message: `Deseja excluir o Tema "${prof.name}"? Os vínculos de músicas para ele também serão removidos.`,
+          confirmLabel: 'Excluir',
+          danger: true
+        });
+        if (!ok) return;
+        try {
+          const res = await postJson('/api/profiles/delete', { profileId: prof.id });
+          if (res?.state) renderState(res.state);
+          showToast(`Tema "${prof.name}" removido.`);
+        } catch (err) {
+          showToast(err?.message || 'Erro ao excluir Tema', 'error');
+        }
       });
       actions.appendChild(btnDel);
     }
@@ -2723,9 +2902,20 @@ function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlid
         rmBtn.title = 'Remover vínculo';
         rmBtn.textContent = '×';
         rmBtn.addEventListener('click', async () => {
-          const res = await postJson('/api/profiles/song-link', { title: entry.title, profileId: '' });
-          if (res?.state) renderState(res.state);
-          showToast(`Vínculo de "${entry.title}" removido.`);
+          const ok = await openConfirmDialog({
+            title: 'Remover Vínculo de Música',
+            message: `Remover vínculo automático da música "${entry.title}"?`,
+            confirmLabel: 'Remover',
+            danger: true
+          });
+          if (!ok) return;
+          try {
+            const res = await postJson('/api/profiles/song-link', { title: entry.title, profileId: '' });
+            if (res?.state) renderState(res.state);
+            showToast(`Vínculo de "${entry.title}" removido.`);
+          } catch (err) {
+            showToast(err?.message || 'Erro ao remover vínculo', 'error');
+          }
         });
 
         chip.appendChild(dot);
@@ -2741,6 +2931,19 @@ function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlid
 
 renderStaticGrids();
 bindEvents();
+setupPreviewScaler();
+initLiveExtras({
+  applyConfigPatch,
+  onStateUpdate: (st) => renderState(st),
+  setActiveTab
+});
+
+// Check LAN PIN status on initial load
+fetch('/api/auth/status').then(r => r.json()).then((auth) => {
+  if (auth && auth.lanPinEnabled && !auth.authorized) {
+    showPinUnlockModal();
+  }
+}).catch(() => {});
 
 // Restore last active studio tab if available
 try {
