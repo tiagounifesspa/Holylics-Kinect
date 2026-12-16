@@ -44,12 +44,41 @@ test('Retorno de Palco (/retorno), stage message, sermon timer, F8/F9/F10 projec
   const base = `http://127.0.0.1:${port}`;
 
   try {
-    // 1. /retorno serves Confidence Monitor HTML
+    // 1. /retorno serves minimalist pure black & white Confidence Monitor HTML
     const retRes = await fetch(`${base}/retorno`);
     assert.equal(retRes.status, 200);
     const retHtml = await retRes.text();
     assert.match(retHtml, /Retorno de Palco/i);
-    assert.match(retHtml, /ret-next-text/);
+    assert.match(retHtml, /ret-current-text/);
+    assert.match(retHtml, /ret-message-banner/);
+    assert.match(retHtml, /ret-timer-box/);
+    assert.doesNotMatch(retHtml, /ret-tally|ret-song-meta|ret-clock-value|ret-next-text|ret-footer/);
+
+    // 1b. Retorno CSS uses pure black (#000000) background, pure white (#ffffff) text, and never splits words mid-word
+    const retCss = fs.readFileSync(path.join(ROOT, 'public', 'retorno', 'retorno.css'), 'utf8');
+    assert.match(retCss, /--ret-bg:\s*#000000/i);
+    assert.match(retCss, /--ret-text:\s*#ffffff/i);
+    assert.match(retCss, /word-break:\s*normal/i);
+    assert.doesNotMatch(retCss, /word-break:\s*break-word/i);
+
+    // 1c. Toggle options for Retorno alerts & timer persist in config.display
+    let cfgRes = await fetch(`${base}/api/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ display: { retornoShowAlerts: false, retornoShowTimer: false } })
+    });
+    let cfgData = await cfgRes.json();
+    assert.equal(cfgData.state.config.display.retornoShowAlerts, false);
+    assert.equal(cfgData.state.config.display.retornoShowTimer, false);
+
+    cfgRes = await fetch(`${base}/api/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ display: { retornoShowAlerts: true, retornoShowTimer: true } })
+    });
+    cfgData = await cfgRes.json();
+    assert.equal(cfgData.state.config.display.retornoShowAlerts, true);
+    assert.equal(cfgData.state.config.display.retornoShowTimer, true);
 
     // 2. Private stage message & sermon timer
     let r = await fetch(`${base}/api/stage/message`, {

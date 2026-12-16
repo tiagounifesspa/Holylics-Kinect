@@ -61,7 +61,9 @@ export const DEFAULT_CONFIG = Object.freeze({
     imageFitMode: 'framed',
     standbyLogoUrl: '',
     standbyMessage: 'O culto já vai começar',
-    showBrandBug: false
+    showBrandBug: false,
+    retornoShowAlerts: true,
+    retornoShowTimer: true
   }),
   activeProfileId: '',
   profiles: BUILTIN_PROFILES,
@@ -239,7 +241,13 @@ function sanitizeConfig(raw, base = DEFAULT_CONFIG) {
       standbyMessage: typeof dSrc.standbyMessage === 'string'
         ? dSrc.standbyMessage.trim().slice(0, 120)
         : (base.display.standbyMessage ?? 'O culto já vai começar'),
-      showBrandBug: typeof dSrc.showBrandBug === 'boolean' ? dSrc.showBrandBug : Boolean(base.display.showBrandBug)
+      showBrandBug: typeof dSrc.showBrandBug === 'boolean' ? dSrc.showBrandBug : Boolean(base.display.showBrandBug),
+      retornoShowAlerts: typeof dSrc.retornoShowAlerts === 'boolean'
+        ? dSrc.retornoShowAlerts
+        : (base.display.retornoShowAlerts ?? true),
+      retornoShowTimer: typeof dSrc.retornoShowTimer === 'boolean'
+        ? dSrc.retornoShowTimer
+        : (base.display.retornoShowTimer ?? true)
     },
     activeProfileId,
     profiles,

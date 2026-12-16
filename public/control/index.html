@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Holyrics Kinetic Studio — Editor &amp; Controle Ao Vivo</title>
   <link rel="stylesheet" href="/fonts/fonts.css" />
   <link rel="stylesheet" href="/control/control.css" />
@@ -84,7 +84,7 @@
           </a>
           <a href="/retorno" target="_blank" rel="noopener" class="popover-item" role="menuitem">
             <strong>Retorno de Palco</strong>
-            <span>Próximo slide, relógio e recados (/retorno)</span>
+            <span>Tela preta com letra branca, avisos e cronômetro (/retorno)</span>
           </a>
           <div class="popover-divider"></div>
           <div class="popover-group-label">COPIAR PARA OBS / VMIX</div>
@@ -270,51 +270,83 @@
             </details>
           </div>
 
-          <!-- SUB-VIEW 2: RETORNO DE PALCO (Balanced 2-Column Confidence Monitor Desk) -->
-          <div id="live-retorno-view" class="clean-two-col" hidden>
+          <!-- SUB-VIEW 2: RETORNO DE PALCO (Clean Black/White Confidence Monitor Controls) -->
+          <div id="live-retorno-view" class="clean-stack" hidden>
             <article class="studio-card clean-card">
               <div class="desk-card-head">
                 <div>
-                  <div class="hero-eyebrow">CONFIDENCE MONITOR (/retorno)</div>
-                  <h3 class="clean-card-title">Recado Privado para o Palco</h3>
-                  <p class="muted small-text">Visível apenas para cantores, músicos e pregador — nunca aparece no telão ou no OBS.</p>
+                  <div class="hero-eyebrow">TELA DE RETORNO (/retorno)</div>
+                  <h3 class="clean-card-title">Exibição no Palco</h3>
+                  <p class="muted small-text">Fundo totalmente preto com letra branca. Defina abaixo se avisos e cronômetro devem aparecer.</p>
                 </div>
                 <a href="/retorno" target="_blank" rel="noopener" class="btn btn-xs btn-primary">Abrir Tela de Retorno</a>
               </div>
 
-              <form id="stage-msg-form" class="retorno-msg-form">
-                <input id="input-stage-msg" type="text" aria-label="Recado privado para o palco"
-                  placeholder="Digite um recado rápido (ex.: 5 min para encerrar, aumentar retorno)..." />
-                <div class="retorno-msg-actions">
-                  <label class="checkbox-label">
-                    <input id="check-stage-msg-urgent" type="checkbox" />
-                    Destacar como urgente (vermelho)
-                  </label>
-                  <button type="submit" class="btn btn-xs btn-primary">Enviar ao Palco</button>
-                  <button id="btn-clear-stage-msg" type="button" class="btn btn-xs btn-secondary">Limpar Recado</button>
-                </div>
-                <div id="stage-msg-status" class="muted small-text">Nenhum recado ativo no Retorno de Palco.</div>
-              </form>
+              <div class="retorno-options-row">
+                <label class="retorno-option-tile" for="check-retorno-show-alerts">
+                  <div class="retorno-option-text">
+                    <strong>Apresentar avisos</strong>
+                    <span class="muted small-text">Exibe recados da mesa e avisos no topo do retorno</span>
+                  </div>
+                  <span class="switch">
+                    <input type="checkbox" id="check-retorno-show-alerts" checked />
+                    <span class="slider"></span>
+                  </span>
+                </label>
+
+                <label class="retorno-option-tile" for="check-retorno-show-timer">
+                  <div class="retorno-option-text">
+                    <strong>Apresentar cronômetro</strong>
+                    <span class="muted small-text">Exibe o tempo restante quando o cronômetro estiver ativo</span>
+                  </div>
+                  <span class="switch">
+                    <input type="checkbox" id="check-retorno-show-timer" checked />
+                    <span class="slider"></span>
+                  </span>
+                </label>
+              </div>
             </article>
 
-            <article class="studio-card clean-card">
-              <div class="hero-eyebrow">TEMPO DE MINISTRAÇÃO</div>
-              <h3 class="clean-card-title">Cronômetro do Sermão / Louvor</h3>
-              <p class="muted small-text" style="margin-bottom:0.65rem;">Fica amarelo nos últimos 5 minutos e vermelho pulsante ao zerar.</p>
-              <div class="timer-presets-row">
-                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="5">5 min</button>
-                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="15">15 min</button>
-                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="30">30 min</button>
-                <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="45">45 min</button>
-                <input id="input-timer-minutes" type="number" min="1" max="360" value="30" aria-label="Duração em minutos" class="timer-mins-input" />
-                <input id="input-timer-label" type="text" value="Sermão" aria-label="Rótulo do cronômetro" class="timer-label-input" placeholder="Rótulo" />
-              </div>
-              <div class="timer-controls-row">
-                <button id="btn-timer-start" type="button" class="btn btn-primary">▶ Iniciar Cronômetro</button>
-                <button id="btn-timer-pause" type="button" class="btn btn-secondary">⏸ Pausar</button>
-                <button id="btn-timer-reset" type="button" class="btn btn-ghost">↺ Resetar</button>
-              </div>
-            </article>
+            <div class="clean-two-col">
+              <article class="studio-card clean-card">
+                <div class="hero-eyebrow">AVISOS PARA O PALCO</div>
+                <h3 class="clean-card-title">Recado Privado</h3>
+                <p class="muted small-text" style="margin-bottom:0.55rem;">Visível apenas na tela de retorno — nunca aparece no telão ou no OBS.</p>
+
+                <form id="stage-msg-form" class="retorno-msg-form">
+                  <input id="input-stage-msg" type="text" aria-label="Recado privado para o palco"
+                    placeholder="Digite um aviso rápido (ex.: 5 min para encerrar, aumentar retorno)..." />
+                  <div class="retorno-msg-actions">
+                    <label class="checkbox-label">
+                      <input id="check-stage-msg-urgent" type="checkbox" />
+                      Destacar aviso (pulsante)
+                    </label>
+                    <button type="submit" class="btn btn-xs btn-primary">Enviar ao Palco</button>
+                    <button id="btn-clear-stage-msg" type="button" class="btn btn-xs btn-secondary">Limpar Aviso</button>
+                  </div>
+                  <div id="stage-msg-status" class="muted small-text">Nenhum recado ativo no Retorno de Palco.</div>
+                </form>
+              </article>
+
+              <article class="studio-card clean-card">
+                <div class="hero-eyebrow">TEMPO DE MINISTRAÇÃO</div>
+                <h3 class="clean-card-title">Cronômetro do Sermão / Louvor</h3>
+                <p class="muted small-text" style="margin-bottom:0.65rem;">Exibido em branco sobre preto no retorno; pulsa ao zerar o tempo.</p>
+                <div class="timer-presets-row">
+                  <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="5">5 min</button>
+                  <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="15">15 min</button>
+                  <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="30">30 min</button>
+                  <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="45">45 min</button>
+                  <input id="input-timer-minutes" type="number" min="1" max="360" value="30" aria-label="Duração em minutos" class="timer-mins-input" />
+                  <input id="input-timer-label" type="text" value="Sermão" aria-label="Rótulo do cronômetro" class="timer-label-input" placeholder="Rótulo" />
+                </div>
+                <div class="timer-controls-row">
+                  <button id="btn-timer-start" type="button" class="btn btn-primary">▶ Iniciar Cronômetro</button>
+                  <button id="btn-timer-pause" type="button" class="btn btn-secondary">⏸ Pausar</button>
+                  <button id="btn-timer-reset" type="button" class="btn btn-ghost">↺ Resetar</button>
+                </div>
+              </article>
+            </div>
           </div>
 
           <!-- SUB-VIEW 3: REPERTÓRIO (SETLIST) & AVISOS RÁPIDOS / QR -->

@@ -164,6 +164,29 @@ function bindProjectionModeBar() {
 }
 
 function bindRetornoControls() {
+  const checkShowAlerts = document.getElementById('check-retorno-show-alerts');
+  const checkShowTimer = document.getElementById('check-retorno-show-timer');
+
+  checkShowAlerts?.addEventListener('change', async () => {
+    const enabled = Boolean(checkShowAlerts.checked);
+    try {
+      await applyPatchFn?.({ display: { retornoShowAlerts: enabled } }, { skipUndo: true });
+      showToast(enabled ? 'Avisos habilitados na tela de retorno' : 'Avisos ocultados na tela de retorno');
+    } catch (err) {
+      showToast(err.message || 'Erro ao atualizar opção de avisos', 'error');
+    }
+  });
+
+  checkShowTimer?.addEventListener('change', async () => {
+    const enabled = Boolean(checkShowTimer.checked);
+    try {
+      await applyPatchFn?.({ display: { retornoShowTimer: enabled } }, { skipUndo: true });
+      showToast(enabled ? 'Cronômetro habilitado na tela de retorno' : 'Cronômetro ocultado na tela de retorno');
+    } catch (err) {
+      showToast(err.message || 'Erro ao atualizar opção de cronômetro', 'error');
+    }
+  });
+
   const msgForm = document.getElementById('stage-msg-form');
   const msgInput = document.getElementById('input-stage-msg');
   const msgUrgent = document.getElementById('check-stage-msg-urgent');
@@ -593,7 +616,16 @@ export function renderLiveExtras(state) {
     }
   }
 
-  // 3. Stage Message & Timer Status
+  // 3. Stage Message, Timer Status & Retorno Display Options
+  const checkRetAlerts = document.getElementById('check-retorno-show-alerts');
+  const checkRetTimer = document.getElementById('check-retorno-show-timer');
+  if (checkRetAlerts && document.activeElement !== checkRetAlerts) {
+    checkRetAlerts.checked = display.retornoShowAlerts !== false;
+  }
+  if (checkRetTimer && document.activeElement !== checkRetTimer) {
+    checkRetTimer.checked = display.retornoShowTimer !== false;
+  }
+
   const msgStatus = document.getElementById('stage-msg-status');
   if (msgStatus) {
     msgStatus.textContent = state.stageMessage?.text

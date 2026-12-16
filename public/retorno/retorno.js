@@ -1,18 +1,27 @@
-const tallyEl = document.getElementById('ret-tally');
-const songMetaEl = document.getElementById('ret-song-meta');
 const timerBox = document.getElementById('ret-timer-box');
 const timerLabelEl = document.getElementById('ret-timer-label');
 const timerValEl = document.getElementById('ret-timer-value');
-const clockValEl = document.getElementById('ret-clock-value');
 const msgBanner = document.getElementById('ret-message-banner');
 const msgTextEl = document.getElementById('ret-message-text');
-const sectionBadge = document.getElementById('ret-section-badge');
+const stageBoxEl = document.getElementById('ret-stage-box');
 const currentTextEl = document.getElementById('ret-current-text');
-const nextBadge = document.getElementById('ret-next-badge');
-const nextTextEl = document.getElementById('ret-next-text');
-const connIndicator = document.getElementById('ret-conn-indicator');
 
+const queryParams = new URLSearchParams(window.location.search);
+
+function parseBoolParam(name) {
+  const val = queryParams.get(name);
+  if (val === '0' || val === 'false' || val === 'off') return false;
+  if (val === '1' || val === 'true' || val === 'on') return true;
+  return null;
+}
+
+const queryShowAlerts = parseBoolParam('alerts');
+const queryShowTimer = parseBoolParam('timer');
+
+let showAlerts = queryShowAlerts ?? true;
+let showTimer = queryShowTimer ?? true;
 let latestTimer = null;
+let lastRenderedText = '';
 let sse = null;
 let watchdog = null;
 let reconnectTimer = null;
@@ -29,18 +38,60 @@ function formatSignedMMSS(totalSec) {
   return neg ? `-${body}` : body;
 }
 
-function updateClockAndTimer() {
-  const now = new Date();
-  if (clockValEl) {
-    clockValEl.textContent = now.toLocaleTimeString('pt-BR', { hour12: false });
-  }
-  if (!latestTimer || !timerBox || !timerValEl) return;
+function fitCurrentText() {
+  if (!currentTextEl || !lastRenderedText) return;
+  const container = stageBoxEl || currentTextEl.parentElement;
+  if (!container) return;
+  const maxW = container.clientWidth;
+  const maxH = container.clientHeight;
+  if (maxW <= 0 || maxH <= 0) return;
 
-  const shouldShow = latestTimer.running || latestTimer.elapsedSec > 0 || (latestTimer.remainingSec !== latestTimer.durationSec);
+  currentTextEl.style.overflowWrap = 'normal';
+  currentTextEl.style.wordBreak = 'normal';
+
+  let low = 14;
+  let high = 140;
+  let best = low;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    currentTextEl.style.fontSize = `${mid}px`;
+    if (currentTextEl.scrollWidth <= maxW && currentTextEl.scrollHeight <= maxH) {
+      best = mid;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  currentTextEl.style.fontSize = `${best}px`;
+
+  // Fallback somente para tokens sem espaços maiores que a largura da tela mesmo na fonte mínima
+  if (best === 14 && currentTextEl.scrollWidth > maxW) {
+    currentTextEl.style.overflowWrap = 'break-word';
+  }
+}
+
+function updateTimerDisplay() {
+  if (!timerBox || !timerValEl) return;
+
+  const timerActive = Boolean(
+    latestTimer
+    && (latestTimer.running || latestTimer.elapsedSec > 0 || latestTimer.remainingSec !== latestTimer.durationSec)
+  );
+  const shouldShow = showTimer && timerActive;
+  const wasHidden = timerBox.hidden;
   timerBox.hidden = !shouldShow;
+
+  if (wasHidden !== timerBox.hidden) {
+    requestAnimationFrame(fitCurrentText);
+  }
   if (!shouldShow) return;
 
-  if (timerLabelEl) timerLabelEl.textContent = latestTimer.label || 'TEMPO';
+  if (timerLabelEl) {
+    const lbl = (latestTimer.label || '').trim();
+    timerLabelEl.textContent = lbl;
+    timerLabelEl.hidden = !lbl;
+  }
+
   timerBox.classList.remove('is-warning', 'is-overtime');
 
   if (latestTimer.mode === 'countdown') {
@@ -61,131 +112,63 @@ function updateClockAndTimer() {
   }
 }
 
-function fitBlockFont(el, minPx, maxPx) {
-  if (!el || el.classList.contains('is-empty')) return;
-  let low = minPx;
-  let high = maxPx;
-  let best = minPx;
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
-    el.style.fontSize = `${mid}px`;
-    if (el.scrollHeight <= el.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2) {
-      best = mid;
-      low = mid + 1;
-    } else {
-      high = mid - 1;
-    }
-  }
-  el.style.fontSize = `${best}px`;
-}
-
 function renderState(payload) {
   if (!payload) return;
+
+  const display = payload.config?.display || {};
+  showAlerts = queryShowAlerts !== null ? queryShowAlerts : (display.retornoShowAlerts !== false);
+  showTimer = queryShowTimer !== null ? queryShowTimer : (display.retornoShowTimer !== false);
+
   const mode = payload.projectionMode || (payload.blackout ? 'blackout' : 'live');
-  const slide = mode === 'live' ? payload.liveSlide : payload.pendingSlide;
+  const slide = mode === 'live' ? payload.liveSlide : null;
 
-  if (tallyEl) {
-    tallyEl.className = 'ret-tally';
-    if (mode === 'blackout') {
-      tallyEl.textContent = 'BLACKOUT (F8)';
-      tallyEl.classList.add('is-blackout');
-    } else if (mode === 'standby-logo') {
-      tallyEl.textContent = 'STANDBY (F9)';
-      tallyEl.classList.add('is-standby');
-    } else if (mode === 'clear-text') {
-      tallyEl.textContent = 'TELA LIMPA (F10)';
-      tallyEl.classList.add('is-clear');
-    } else if (slide?.visible) {
-      tallyEl.textContent = 'NO AR';
-      tallyEl.classList.add('is-live');
-    } else {
-      tallyEl.textContent = 'LIVRE';
-    }
-  }
+  // Avisos / Recados (exibidos somente se a opção estiver ativada)
+  const stageMsg = payload.stageMessage;
+  const slideAlert = slide?.visible && slide.alert ? slide.alert : '';
+  const alertText = stageMsg?.text || slideAlert || '';
+  const alertUrgent = Boolean(stageMsg?.text && stageMsg.urgent);
 
-  if (songMetaEl) {
-    const parts = [];
-    if (slide?.title) parts.push(slide.title);
-    if (slide?.slideNumber > 0) {
-      parts.push(slide.totalSlides > 0 ? `Slide ${slide.slideNumber}/${slide.totalSlides}` : `Slide ${slide.slideNumber}`);
-    }
-    songMetaEl.textContent = parts.length > 0 ? parts.join(' • ') : 'Nenhum slide em exibição';
-  }
-
-  // Private stage message
-  const msg = payload.stageMessage;
   if (msgBanner && msgTextEl) {
-    if (msg?.text) {
-      msgTextEl.textContent = msg.text;
-      msgBanner.classList.toggle('is-urgent', Boolean(msg.urgent));
+    const wasHidden = msgBanner.hidden;
+    if (showAlerts && alertText) {
+      msgTextEl.textContent = alertText;
+      msgBanner.classList.toggle('is-urgent', alertUrgent);
       msgBanner.hidden = false;
     } else {
+      msgTextEl.textContent = '';
+      msgBanner.classList.remove('is-urgent');
       msgBanner.hidden = true;
     }
+    if (wasHidden !== msgBanner.hidden) {
+      requestAnimationFrame(fitCurrentText);
+    }
   }
 
-  // Current slide text
-  const curText = slide?.visible ? (slide.parsed?.cleanText || '') : '';
+  // Letra atual (tela totalmente preta quando não há slide visível ou quando é aviso com avisos desativados)
+  const isAnnouncementSlide = slide?.itemType === 'announcement' || slide?.itemType === 'cp_announcement';
+  const curText = (slide?.visible && (!isAnnouncementSlide || showAlerts))
+    ? (slide.parsed?.cleanText || '')
+    : '';
+
   if (currentTextEl) {
-    if (curText) {
+    if (curText !== lastRenderedText) {
+      lastRenderedText = curText;
       currentTextEl.textContent = curText;
-      currentTextEl.classList.remove('is-empty');
-      requestAnimationFrame(() => fitBlockFont(currentTextEl, 24, 92));
-    } else {
-      currentTextEl.style.fontSize = '';
-      currentTextEl.textContent = mode === 'blackout'
-        ? 'Projeção em Blackout (F8)'
-        : (mode === 'standby-logo' ? 'Standby / Logo no telão (F9)' : 'Aguardando próximo slide...');
-      currentTextEl.classList.add('is-empty');
-    }
-  }
-
-  if (sectionBadge) {
-    if (slide?.visible && slide.slideDescription) {
-      sectionBadge.textContent = slide.slideDescription;
-      sectionBadge.hidden = false;
-    } else {
-      sectionBadge.hidden = true;
-    }
-  }
-
-  // Next slide text
-  const nextText = slide?.nextSlideText || '';
-  if (nextTextEl) {
-    if (nextText) {
-      nextTextEl.textContent = nextText;
-      nextTextEl.classList.remove('is-empty');
-      requestAnimationFrame(() => fitBlockFont(nextTextEl, 18, 56));
-    } else {
-      nextTextEl.style.fontSize = '';
-      nextTextEl.textContent = curText ? 'Fim da sequência / aguardando próximo slide' : '—';
-      nextTextEl.classList.add('is-empty');
-    }
-  }
-  if (nextBadge) {
-    if (slide?.nextSlideDescription) {
-      nextBadge.textContent = slide.nextSlideDescription;
-      nextBadge.hidden = false;
-    } else {
-      nextBadge.hidden = true;
+      if (curText) {
+        requestAnimationFrame(fitCurrentText);
+      } else {
+        currentTextEl.style.fontSize = '';
+      }
     }
   }
 
   latestTimer = payload.stageTimer || null;
-  updateClockAndTimer();
-
-  if (connIndicator) {
-    const conn = payload.connectionStatus;
-    connIndicator.textContent = conn?.state === 'connected'
-      ? `Retorno Conectado • ${conn.message || 'Holyrics ativo'}`
-      : 'Retorno Conectado ao servidor Kinetic';
-  }
+  updateTimerDisplay();
 }
 
 function resetWatchdog() {
   clearTimeout(watchdog);
   watchdog = setTimeout(() => {
-    if (connIndicator) connIndicator.textContent = 'Reconectando ao servidor...';
     if (sse) {
       try { sse.close(); } catch { /* ignore */ }
     }
@@ -217,7 +200,6 @@ function connectSse() {
   es.addEventListener('status', onEvent);
   es.addEventListener('ping', resetWatchdog);
   es.onerror = () => {
-    if (connIndicator) connIndicator.textContent = 'Conexão instável — reconectando...';
     if (es.readyState === EventSource.CLOSED) {
       reconnectTimer = setTimeout(connectSse, 2000);
     }
@@ -236,18 +218,21 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'f' || e.key === 'F') toggleFullscreen();
 });
 window.addEventListener('dblclick', toggleFullscreen);
-window.addEventListener('resize', () => {
-  requestAnimationFrame(() => {
-    fitBlockFont(currentTextEl, 24, 92);
-    fitBlockFont(nextTextEl, 18, 56);
-  });
-});
+window.addEventListener('resize', () => requestAnimationFrame(fitCurrentText));
+window.addEventListener('orientationchange', () => setTimeout(() => requestAnimationFrame(fitCurrentText), 120));
+if (typeof ResizeObserver !== 'undefined' && stageBoxEl) {
+  const ro = new ResizeObserver(() => requestAnimationFrame(fitCurrentText));
+  ro.observe(stageBoxEl);
+}
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => requestAnimationFrame(fitCurrentText)).catch(() => {});
+}
 window.addEventListener('pagehide', () => {
   clearTimeout(watchdog);
   clearTimeout(reconnectTimer);
   if (sse) try { sse.close(); } catch { /* ignore */ }
 });
 
-setInterval(updateClockAndTimer, 500);
-updateClockAndTimer();
+setInterval(updateTimerDisplay, 500);
+updateTimerDisplay();
 connectSse();

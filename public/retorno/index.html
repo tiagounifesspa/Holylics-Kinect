@@ -3,61 +3,30 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Retorno de Palco — Holyrics Kinetic Studio</title>
   <link rel="stylesheet" href="/fonts/fonts.css" />
   <link rel="stylesheet" href="/retorno/retorno.css" />
 </head>
 
 <body>
-  <!-- TOP TELEMETRY BAR (Clock + Sermon Timer + Live Status) -->
-  <header class="ret-topbar">
-    <div class="ret-status-wrap">
-      <span id="ret-tally" class="ret-tally is-idle">AGUARDANDO</span>
-      <span id="ret-song-meta" class="ret-song-meta">Nenhum slide em exibição</span>
-    </div>
+  <!-- CRONÔMETRO OPCIONAL (exibido apenas se habilitado e ativo) -->
+  <div id="ret-timer-box" class="ret-timer-box" hidden aria-live="off">
+    <span id="ret-timer-label" class="ret-timer-label"></span>
+    <strong id="ret-timer-value" class="ret-timer-value">00:00</strong>
+  </div>
 
-    <div class="ret-clocks">
-      <div id="ret-timer-box" class="ret-timer-box" hidden>
-        <span id="ret-timer-label" class="ret-timer-label">SERMÃO</span>
-        <strong id="ret-timer-value" class="ret-timer-value">30:00</strong>
-      </div>
-      <div class="ret-clock-box" aria-label="Relógio atual">
-        <span class="ret-clock-label">AGORA</span>
-        <strong id="ret-clock-value" class="ret-clock-value">--:--:--</strong>
-      </div>
-    </div>
-  </header>
-
-  <!-- PRIVATE STAGE MESSAGE BANNER (Never visible on main projector or OBS) -->
+  <!-- AVISO / RECADO OPCIONAL (exibido apenas se habilitado e ativo) -->
   <div id="ret-message-banner" class="ret-message-banner" hidden role="alert" aria-live="assertive">
-    <span class="ret-msg-tag">RECADO DA MESA</span>
     <span id="ret-message-text" class="ret-message-text"></span>
   </div>
 
-  <!-- MAIN CONFIDENCE VIEWPORT: CURRENT SLIDE (65%) + NEXT SLIDE (35%) -->
+  <!-- LETRA ATUAL (100% branca sobre fundo 100% preto) -->
   <main class="ret-main">
-    <section class="ret-current-pane" aria-live="polite">
-      <div class="ret-pane-head">
-        <span class="ret-pane-eyebrow">NO AR AGORA</span>
-        <span id="ret-section-badge" class="ret-section-badge" hidden></span>
-      </div>
-      <div id="ret-current-text" class="ret-current-text is-empty">Aguardando projeção...</div>
-    </section>
-
-    <section class="ret-next-pane" aria-label="Próximo slide">
-      <div class="ret-pane-head">
-        <span class="ret-pane-eyebrow">PRÓXIMO SLIDE →</span>
-        <span id="ret-next-badge" class="ret-section-badge is-muted" hidden></span>
-      </div>
-      <div id="ret-next-text" class="ret-next-text is-empty">—</div>
-    </section>
+    <div id="ret-stage-box" class="ret-stage-box">
+      <div id="ret-current-text" class="ret-current-text" aria-live="polite"></div>
+    </div>
   </main>
-
-  <footer class="ret-footer">
-    <span id="ret-conn-indicator">Conectando ao servidor...</span>
-    <span class="ret-hint">Pressione <strong>F</strong> ou clique duas vezes para Tela Cheia</span>
-  </footer>
 
   <script type="module" src="/retorno/retorno.js"></script>
 </body>
