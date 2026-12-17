@@ -226,7 +226,7 @@
         <section class="dock-panel is-active" data-panel="live" role="tabpanel">
           <div class="live-deck-toolbar">
             <div>
-              <h2 class="deck-title">CONTROLE DO CULTO</h2>
+              <h2 class="deck-title">Controle do Culto</h2>
             </div>
             <div class="live-subtabs" role="tablist" aria-label="Áreas da operação ao vivo">
               <button type="button" class="live-subtab is-active" data-live-view="desk" role="tab" aria-selected="true">
@@ -360,9 +360,26 @@
                   <input id="input-timer-label" type="text" value="Sermão" aria-label="Rótulo do cronômetro" class="timer-label-input" placeholder="Rótulo" />
                 </div>
                 <div class="timer-controls-row">
-                  <button id="btn-timer-start" type="button" class="btn btn-primary">▶ Iniciar Cronômetro</button>
-                  <button id="btn-timer-pause" type="button" class="btn btn-secondary">⏸ Pausar</button>
-                  <button id="btn-timer-reset" type="button" class="btn btn-ghost">↺ Resetar</button>
+                  <button id="btn-timer-start" type="button" class="btn btn-primary">
+                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                    Iniciar Cronômetro
+                  </button>
+                  <button id="btn-timer-pause" type="button" class="btn btn-secondary">
+                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="6" y="4" width="4" height="16" />
+                      <rect x="14" y="4" width="4" height="16" />
+                    </svg>
+                    Pausar
+                  </button>
+                  <button id="btn-timer-reset" type="button" class="btn btn-ghost">
+                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    Resetar
+                  </button>
                 </div>
               </article>
             </div>
@@ -742,7 +759,7 @@
               <div class="standby-countdown-row">
                 <input id="input-standby-msg" type="text" aria-label="Mensagem de espera pré-culto" placeholder="Ex.: O culto começa em" />
                 <input id="input-standby-mins" type="number" min="1" max="180" value="5" aria-label="Minutos da contagem pré-culto" class="timer-mins-input" />
-                <button id="btn-standby-start" type="button" class="btn btn-xs btn-primary">▶ Iniciar Pré-Culto (F9)</button>
+                <button id="btn-standby-start" type="button" class="btn btn-xs btn-primary">Iniciar Pré-Culto (F9)</button>
                 <button id="btn-standby-stop" type="button" class="btn btn-xs btn-secondary">Encerrar F9</button>
               </div>
             </div>
@@ -1102,12 +1119,22 @@
       <aside id="inspector-pane" class="inspector-pane" aria-label="Inspetor de Propriedades ao Vivo">
         <div class="inspector-head">
           <div>
-            <h2>INSPETOR AO VIVO</h2>
+            <h2>Inspetor ao Vivo</h2>
             <span id="inspector-mode-sub" class="inspector-sub">Ajustes instantâneos no telão</span>
           </div>
           <div class="inspector-head-actions">
-            <button id="btn-undo-display" type="button" class="btn btn-xs btn-ghost" title="Desfazer último ajuste (Ctrl+Z)" disabled>↶</button>
-            <button id="btn-redo-display" type="button" class="btn btn-xs btn-ghost" title="Refazer ajuste (Ctrl+Y)" disabled>↷</button>
+            <button id="btn-undo-display" type="button" class="btn btn-xs btn-ghost" title="Desfazer último ajuste (Ctrl+Z)" aria-label="Desfazer" disabled>
+              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 14L4 9l5-5" />
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+              </svg>
+            </button>
+            <button id="btn-redo-display" type="button" class="btn btn-xs btn-ghost" title="Refazer ajuste (Ctrl+Y)" aria-label="Refazer" disabled>
+              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 14l5-5-5-5" />
+                <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+              </svg>
+            </button>
             <button id="btn-reset-overrides" type="button" class="btn btn-xs btn-ghost" hidden
               title="Desfaz ajustes manuais e volta ao padrão do Tema ativo">
               Restaurar Tema

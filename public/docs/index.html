@@ -8,31 +8,31 @@
   <link rel="stylesheet" href="/fonts/fonts.css" />
   <style>
     :root {
-      --bg: #080b12;
-      --bg-elev: #0e131f;
-      --bg-card: #121826;
-      --bg-card-2: #161e2f;
-      --bg-code: #0a0e17;
-      --border: rgba(255, 255, 255, 0.085);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f1f5f9;
-      --text-soft: #cbd5e1;
-      --muted: #8b98b0;
-      --brand: #e5192d;
-      --brand-soft: rgba(229, 25, 45, 0.16);
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.14);
+      --bg: #09090b;
+      --bg-elev: #0c0c0f;
+      --bg-card: #111114;
+      --bg-card-2: #17171b;
+      --bg-code: #070709;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #fafafa;
+      --text-soft: #d4d4d8;
+      --muted: #71717a;
+      --brand: #ef4444;
+      --brand-soft: rgba(239, 68, 68, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --purple: #a855f7;
-      --sidebar-w: 272px;
-      --header-h: 64px;
-      --radius: 14px;
-      --font-sans: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --font-display: 'Unbounded', 'Montserrat', 'Segoe UI', sans-serif;
-      --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --blue: #a1a1aa;
+      --blue-soft: rgba(255, 255, 255, 0.07);
+      --purple: #a1a1aa;
+      --sidebar-w: 260px;
+      --header-h: 56px;
+      --radius: 12px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+      --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
     }
 
     *,
@@ -54,31 +54,32 @@
 
     body {
       min-height: 100vh;
-      background:
-        radial-gradient(ellipse 900px 480px at 78% -6%, rgba(229, 25, 45, 0.14), transparent 65%),
-        radial-gradient(ellipse 760px 440px at 14% 8%, rgba(34, 197, 94, 0.1), transparent 60%),
-        var(--bg);
+      background: var(--bg);
       line-height: 1.65;
-      font-size: 15px;
+      font-size: 14.5px;
+      letter-spacing: -0.006em;
     }
 
     a {
-      color: #93c5fd;
-      text-decoration: none;
+      color: #e4e4e7;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.25);
+      text-underline-offset: 3px;
     }
 
     a:hover {
-      text-decoration: underline;
+      color: #ffffff;
+      text-decoration-color: rgba(255, 255, 255, 0.7);
     }
 
     code {
       font-family: var(--font-mono);
       font-size: 0.84em;
-      background: rgba(148, 163, 184, 0.13);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #e4e4e7;
       padding: 0.12em 0.42em;
-      border-radius: 6px;
+      border-radius: 5px;
     }
 
     /* =========================================================
@@ -94,7 +95,7 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 0 1.4rem;
-      background: rgba(8, 11, 18, 0.84);
+      background: rgba(9, 9, 11, 0.88);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
@@ -131,17 +132,18 @@
     }
 
     .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #f04438 0%, #c81e2b 100%);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #27272a 0%, #141418 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: grid;
       place-items: center;
       font-family: var(--font-display);
-      font-size: 0.78rem;
-      font-weight: 900;
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(229, 25, 45, 0.42);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fafafa;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       flex-shrink: 0;
     }
 
