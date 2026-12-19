@@ -196,3 +196,34 @@ test('accepts and persists all new kinetic presets in display config and custom 
 
   fs.rmSync(tmpFile, { force: true });
 });
+
+test('allows deleting any theme (including builtin defaults), persists deletion across reload, and restores defaults cleanly', () => {
+  const tmpFile = path.join(os.tmpdir(), `hkl-cfg-del-builtin-${Date.now()}-${Math.random()}.json`);
+  const store = createConfigStore(tmpFile);
+  store.load();
+
+  store.upsertProfile({ id: 'meu-tema', name: 'Meu Tema Personalizado' });
+  store.setActiveProfile('adoracao');
+  store.linkSongProfile('Poderoso Deus', 'adoracao');
+
+  assert.equal(store.deleteProfile('adoracao'), true);
+  assert.equal(store.get().profiles.some(p => p.id === 'adoracao'), false);
+  assert.equal(store.get().activeProfileId, '');
+  assert.equal(store.get().songProfiles['poderoso deus'], undefined);
+  assert.ok(store.get().deletedBuiltinProfiles.includes('adoracao'));
+
+  // Persists deletion across disk reload
+  const reloadedStore = createConfigStore(tmpFile);
+  const reloaded = reloadedStore.load();
+  assert.equal(reloaded.profiles.some(p => p.id === 'adoracao'), false);
+  assert.ok(reloaded.deletedBuiltinProfiles.includes('adoracao'));
+  assert.ok(reloaded.profiles.some(p => p.id === 'meu-tema'));
+
+  // Restoring builtin defaults brings back deleted default themes while preserving custom ones
+  const restored = reloadedStore.restoreBuiltinProfiles();
+  assert.ok(restored.profiles.some(p => p.id === 'adoracao'));
+  assert.ok(restored.profiles.some(p => p.id === 'meu-tema'));
+  assert.deepEqual(restored.deletedBuiltinProfiles, []);
+
+  fs.rmSync(tmpFile, { force: true });
+});

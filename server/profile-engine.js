@@ -196,6 +196,10 @@ export function resolveSlideAppearance({
         || p === 'split-duotone'
         || p === 'golden-orbit'
         || p === 'glory-spotlight'
+        || p === 'jovem-karaoke'
+        || p === 'cromo-y2k'
+        || p === 'neon-liquido'
+        || p === 'carimbo-stamp'
       ));
       if (impactSubset.length > 0) presetPool = impactSubset;
     }

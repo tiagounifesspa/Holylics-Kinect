@@ -17,7 +17,12 @@ export const TAG_TO_PRESET = Object.freeze({
   emerald: 'emerald-editorial',
   focus: 'worship-focus',
   orbit: 'golden-orbit',
-  spotlight: 'glory-spotlight'
+  spotlight: 'glory-spotlight',
+  jovem: 'jovem-karaoke',
+  cromo: 'cromo-scan',
+  y2k: 'cromo-y2k',
+  liquido: 'neon-liquido',
+  carimbo: 'carimbo-stamp'
 });
 
 export const PRESET_TAGS = Object.freeze(Object.keys(TAG_TO_PRESET));
@@ -29,7 +34,7 @@ const ORPHAN_CONNECTORS = new Set([
 
 const SECTION_LABEL_RE = /^\[(refr[aã]o|coro|chorus|verso|estrofe|ponte|bridge|pr[eé]-?refr[aã]o|pre-?chorus|intro|introdu[cç][aã]o|final|coda|tag|declama[cç][aã]o)(\s*\d*[a-z]?)?\]$/i;
 const CHORUS_LABEL_RE = /^\[(refr[aã]o|coro|chorus)(\s*\d*[a-z]?)?\]$/i;
-const PRESET_TAG_RE = /^\[(brush|tech|minimal|ribbon|mixed|contrast|clean|poster|serif|neon|marker|cascade|cinema|duotone|glass|emerald|focus|orbit|spotlight)\]\s*/i;
+const PRESET_TAG_RE = /^\[(brush|tech|minimal|ribbon|mixed|contrast|clean|poster|serif|neon|marker|cascade|cinema|duotone|glass|emerald|focus|orbit|spotlight|jovem|cromo|y2k|liquido|carimbo)\]\s*/i;
 
 export function stripMarkup(rawText) {
   if (typeof rawText !== 'string') return '';

@@ -69,6 +69,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   }),
   activeProfileId: '',
   profiles: BUILTIN_PROFILES,
+  deletedBuiltinProfiles: Object.freeze([]),
   songProfiles: Object.freeze({}),
   setlist: Object.freeze([]),
   quickAlerts: Object.freeze([
@@ -107,17 +108,36 @@ function sanitizeColor(val, fallback) {
   return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed.toUpperCase() : fallback;
 }
 
-function sanitizeProfilesList(rawProfiles, fallbackProfiles) {
-  const sourceList = Array.isArray(rawProfiles) && rawProfiles.length > 0 ? rawProfiles : fallbackProfiles;
+function sanitizeDeletedBuiltinProfiles(rawList, fallbackList) {
+  const validBuiltinIds = new Set(BUILTIN_PROFILES.map(bp => bp.id));
+  const src = Array.isArray(rawList) ? rawList : (Array.isArray(fallbackList) ? fallbackList : []);
+  const out = [];
+  const seen = new Set();
+  for (const id of src) {
+    if (typeof id !== 'string') continue;
+    const clean = id.trim();
+    if (!clean || seen.has(clean) || !validBuiltinIds.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+  }
+  return out;
+}
+
+function sanitizeProfilesList(rawProfiles, fallbackProfiles, deletedBuiltinProfiles = []) {
+  const sourceList = Array.isArray(rawProfiles) ? rawProfiles : fallbackProfiles;
+  const deletedSet = new Set(deletedBuiltinProfiles);
   const byId = new Map();
-  // Always ensure built-ins exist (allowing user edits to override builtin values)
+  // Ensure non-deleted built-ins exist (allowing user edits to override builtin values)
   for (const bp of BUILTIN_PROFILES) {
-    byId.set(bp.id, sanitizeProfile({ ...bp, builtin: true }, bp.id));
+    if (!deletedSet.has(bp.id)) {
+      byId.set(bp.id, sanitizeProfile({ ...bp, builtin: true }, bp.id));
+    }
   }
   if (Array.isArray(sourceList)) {
     for (const item of sourceList) {
       if (!item || typeof item !== 'object') continue;
       const isBuilt = BUILTIN_PROFILES.some(bp => bp.id === item.id);
+      if (isBuilt && deletedSet.has(item.id)) continue;
       const clean = sanitizeProfile({ ...item, builtin: isBuilt }, item.id);
       byId.set(clean.id, clean);
     }
@@ -219,7 +239,11 @@ function sanitizeConfig(raw, base = DEFAULT_CONFIG) {
     token = hSrc.token.trim();
   }
 
-  const profiles = sanitizeProfilesList(src.profiles, base.profiles || BUILTIN_PROFILES);
+  const deletedBuiltinProfiles = sanitizeDeletedBuiltinProfiles(
+    src.deletedBuiltinProfiles,
+    base.deletedBuiltinProfiles
+  );
+  const profiles = sanitizeProfilesList(src.profiles, base.profiles || BUILTIN_PROFILES, deletedBuiltinProfiles);
   const validProfileIds = new Set(profiles.map(p => p.id));
   const rawActiveId = src.activeProfileId !== undefined ? src.activeProfileId : (base.activeProfileId || '');
   const activeProfileId = typeof rawActiveId === 'string' && validProfileIds.has(rawActiveId.trim())
@@ -283,6 +307,7 @@ function sanitizeConfig(raw, base = DEFAULT_CONFIG) {
     },
     activeProfileId,
     profiles,
+    deletedBuiltinProfiles,
     songProfiles,
     setlist: sanitizeSetlist(src.setlist, validProfileIds, base.setlist),
     quickAlerts: sanitizeQuickAlerts(src.quickAlerts, base.quickAlerts),
@@ -354,6 +379,7 @@ export function createConfigStore(filePath) {
       display: pub.display,
       activeProfileId: pub.activeProfileId,
       profiles: pub.profiles,
+      deletedBuiltinProfiles: pub.deletedBuiltinProfiles || [],
       songProfiles: pub.songProfiles,
       setlist: pub.setlist,
       quickAlerts: pub.quickAlerts
@@ -365,6 +391,7 @@ export function createConfigStore(filePath) {
     const patch = {};
     if (data.display && typeof data.display === 'object') patch.display = data.display;
     if (Array.isArray(data.profiles)) patch.profiles = data.profiles;
+    if (Array.isArray(data.deletedBuiltinProfiles)) patch.deletedBuiltinProfiles = data.deletedBuiltinProfiles;
     if (typeof data.activeProfileId === 'string') patch.activeProfileId = data.activeProfileId;
     if (data.songProfiles && typeof data.songProfiles === 'object') patch.songProfiles = data.songProfiles;
     if (Array.isArray(data.setlist)) patch.setlist = data.setlist;
@@ -385,30 +412,46 @@ export function createConfigStore(filePath) {
     const clean = sanitizeProfile({ ...rawProfile, builtin: isBuilt }, rawProfile?.id);
     const list = current.profiles.filter(p => p.id !== clean.id);
     list.push(clean);
-    current = sanitizeConfig({ profiles: list }, current);
+    const nextDeletedBuiltins = (current.deletedBuiltinProfiles || []).filter(id => id !== clean.id);
+    current = sanitizeConfig({ profiles: list, deletedBuiltinProfiles: nextDeletedBuiltins }, current);
     saveToDisk();
     return clean;
   }
 
   function deleteProfile(profileId) {
-    const isBuilt = BUILTIN_PROFILES.some(bp => bp.id === profileId);
-    if (isBuilt) return false;
+    const cleanId = typeof profileId === 'string' ? profileId.trim() : '';
+    if (!cleanId) return false;
     const before = current.profiles.length;
-    const nextProfiles = current.profiles.filter(p => p.id !== profileId);
+    const nextProfiles = current.profiles.filter(p => p.id !== cleanId);
     if (nextProfiles.length === before) return false;
 
-    const nextActive = current.activeProfileId === profileId ? '' : current.activeProfileId;
+    const isBuilt = BUILTIN_PROFILES.some(bp => bp.id === cleanId);
+    const nextDeletedBuiltins = isBuilt
+      ? [...new Set([...(current.deletedBuiltinProfiles || []), cleanId])]
+      : (current.deletedBuiltinProfiles || []);
+
+    const nextActive = current.activeProfileId === cleanId ? '' : current.activeProfileId;
     const nextSongProfiles = {};
     for (const [k, v] of Object.entries(current.songProfiles || {})) {
-      if (v.profileId !== profileId) nextSongProfiles[k] = v;
+      if (v.profileId !== cleanId) nextSongProfiles[k] = v;
     }
     current = sanitizeConfig({
       profiles: nextProfiles,
+      deletedBuiltinProfiles: nextDeletedBuiltins,
       activeProfileId: nextActive,
       songProfiles: nextSongProfiles
     }, current);
     saveToDisk();
     return true;
+  }
+
+  function restoreBuiltinProfiles() {
+    current = sanitizeConfig({
+      profiles: current.profiles,
+      deletedBuiltinProfiles: []
+    }, current);
+    saveToDisk();
+    return get();
   }
 
   function setActiveProfile(profileId) {
@@ -440,6 +483,7 @@ export function createConfigStore(filePath) {
     update,
     upsertProfile,
     deleteProfile,
+    restoreBuiltinProfiles,
     setActiveProfile,
     linkSongProfile,
     exportBackup,

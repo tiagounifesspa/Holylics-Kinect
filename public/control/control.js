@@ -74,6 +74,7 @@ const el = {
   btnProfPrev: document.getElementById('btn-prof-prev'),
   btnProfNext: document.getElementById('btn-prof-next'),
   btnNewProfile: document.getElementById('btn-new-profile'),
+  btnRestoreBuiltinProfiles: document.getElementById('btn-restore-builtin-profiles'),
   btnFillCurrentSong: document.getElementById('btn-fill-current-song'),
   songLinkForm: document.getElementById('song-link-form'),
   inputSongTitle: document.getElementById('input-song-title'),
@@ -84,6 +85,7 @@ const el = {
   profileEditorForm: document.getElementById('profile-editor-form'),
   btnCloseEditor: document.getElementById('btn-close-editor'),
   btnCancelEditor: document.getElementById('btn-cancel-editor'),
+  btnDeleteProfileEditor: document.getElementById('btn-delete-profile-editor'),
   peLivePreview: document.getElementById('pe-live-preview'),
   pePreviewBg: document.getElementById('pe-preview-bg'),
   pePreviewScrim: document.getElementById('pe-preview-scrim'),
@@ -1001,7 +1003,7 @@ function renderMotionGallery(items, selectedFile, isMediaMode) {
             previewVid.playsInline = true;
             previewVid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;';
             thumb.appendChild(previewVid);
-            previewVid.play().catch(() => {});
+            previewVid.play().catch(() => { });
           });
           card.addEventListener('mouseleave', () => {
             if (!previewVid) return;
@@ -1343,7 +1345,14 @@ function renderState(state) {
   el.navMediaCount.textContent = String(effectiveMediaItems.length);
 
   // Render Predefinições grid & song links
-  renderProfilesSection(profiles, activeProfileId, config?.songProfiles || {}, liveSlide, effectiveMediaItems);
+  renderProfilesSection(
+    profiles,
+    activeProfileId,
+    config?.songProfiles || {},
+    liveSlide,
+    effectiveMediaItems,
+    config?.deletedBuiltinProfiles || []
+  );
 
   // Blackout button, tally & banner
   el.btnBlackout.classList.toggle('is-active', Boolean(blackout));
@@ -1502,7 +1511,7 @@ function renderState(state) {
   highlightSimItem();
   if (!autoPersistedMedia && display.background === 'custom-media' && backgrounds?.length > 0 && (!display.customMedia || !backgrounds.includes(display.customMedia))) {
     autoPersistedMedia = true;
-    postJson('/api/config', { display: { customMedia: backgrounds[0] } }).catch(() => {});
+    postJson('/api/config', { display: { customMedia: backgrounds[0] } }).catch(() => { });
   }
 
   const scrimPct = Math.round((effDisplay.scrimOpacity ?? 0.35) * 100);
@@ -1639,11 +1648,37 @@ function bindEvents() {
   if (el.btnNewProfile) {
     el.btnNewProfile.addEventListener('click', () => openProfileEditor(null));
   }
+  if (el.btnRestoreBuiltinProfiles) {
+    el.btnRestoreBuiltinProfiles.addEventListener('click', async () => {
+      const ok = await openConfirmDialog({
+        title: 'Restaurar Temas Padrão',
+        message: 'Deseja restaurar todos os Temas padrão que foram excluídos? Seus temas personalizados serão mantidos.',
+        confirmLabel: 'Restaurar'
+      });
+      if (!ok) return;
+      try {
+        const res = await postJson('/api/profiles/restore-builtins', {});
+        if (res?.state) renderState(res.state);
+        showToast('Temas padrão restaurados!');
+      } catch (err) {
+        showToast(err?.message || 'Erro ao restaurar Temas padrão', 'error');
+      }
+    });
+  }
   if (el.btnCloseEditor) {
     el.btnCloseEditor.addEventListener('click', () => { el.profileEditor.hidden = true; });
   }
   if (el.btnCancelEditor) {
     el.btnCancelEditor.addEventListener('click', () => { el.profileEditor.hidden = true; });
+  }
+  if (el.btnDeleteProfileEditor) {
+    el.btnDeleteProfileEditor.addEventListener('click', async () => {
+      const targetId = el.peId?.value?.trim() || '';
+      if (!targetId) return;
+      const prof = (currentState?.config?.profiles || []).find((p) => p.id === targetId)
+        || { id: targetId, name: el.peName?.value?.trim() || targetId };
+      await confirmAndDeleteProfile(prof);
+    });
   }
 
   // Live preview bindings for every adjustment inside the Profile Editor
@@ -2252,7 +2287,17 @@ const PE_TRANSITION_ICONS = {
   'slide-up': '↑',
   'slide-side': '→',
   'glitch-cut': '⚡',
-  'flip-3d': '↻'
+  'flip-3d': '↻',
+  'word-blur': '◌',
+  'drift-editorial': '⇢',
+  'zoom-dissolve': '◈',
+  'curtain-wipe': '⇔',
+  'iris-sweep': '◉',
+  'jovem-rise': '↗',
+  'cromo-scan': '▤',
+  'liquid-zoom': '◉',
+  'carimbo-slam': '■',
+  'shutter-flash': '⧗'
 };
 
 const SPEED_LABELS = { slow: 'Suave', normal: 'Normal', intense: 'Intenso' };
@@ -2504,9 +2549,13 @@ function buildVisualCards(container, options, selectedValues, { kind, onHover, o
 function openProfileEditor(profile) {
   if (!el.profileEditor) return;
   const isEdit = Boolean(profile);
+  const canDelete = isEdit && Boolean(profile.id);
   pePreviewSlideIdx = 0;
 
-  el.profileEditorTitle.textContent = isEdit ? `Editar Predefinição: ${profile.name}` : 'Criar Nova Predefinição';
+  el.profileEditorTitle.textContent = isEdit ? `Editar Tema: ${profile.name}` : 'Criar Novo Tema';
+  if (el.btnDeleteProfileEditor) {
+    el.btnDeleteProfileEditor.hidden = !canDelete;
+  }
   el.peId.value = isEdit ? profile.id : '';
   el.peName.value = isEdit ? profile.name : '';
   el.peDesc.value = isEdit ? (profile.description || '') : '';
@@ -2681,8 +2730,42 @@ function buildProfileStagePreview(prof, isActive, mediaItems) {
   return stage;
 }
 
-function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlide, mediaItems) {
+async function confirmAndDeleteProfile(prof) {
+  if (!prof?.id) return false;
+  const ok = await openConfirmDialog({
+    title: 'Excluir Tema',
+    message: `Deseja excluir o Tema "${prof.name}"? Os vínculos de músicas para ele também serão removidos.`,
+    confirmLabel: 'Excluir',
+    danger: true
+  });
+  if (!ok) return false;
+  try {
+    const res = await postJson('/api/profiles/delete', { profileId: prof.id });
+    if (res?.deleted === false) {
+      showToast(`Não foi possível excluir o Tema "${prof.name}".`, 'error');
+      return false;
+    }
+    if (el.profileEditor && !el.profileEditor.hidden && el.peId?.value === prof.id) {
+      el.profileEditor.hidden = true;
+    }
+    if (res?.state) renderState(res.state);
+    showToast(`Tema "${prof.name}" excluído.`);
+    return true;
+  } catch (err) {
+    showToast(err?.message || 'Erro ao excluir Tema', 'error');
+    return false;
+  }
+}
+
+function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlide, mediaItems, deletedBuiltinProfiles = []) {
   if (!el.profilesGrid) return;
+  if (el.btnRestoreBuiltinProfiles) {
+    const deletedCount = Array.isArray(deletedBuiltinProfiles) ? deletedBuiltinProfiles.length : 0;
+    el.btnRestoreBuiltinProfiles.hidden = deletedCount === 0;
+    if (deletedCount > 0) {
+      el.btnRestoreBuiltinProfiles.textContent = `Restaurar Padrões (${deletedCount})`;
+    }
+  }
   const liveTitle = liveSlide?.title && !liveSlide.title.startsWith('Simulador') ? liveSlide.title : '';
   if (el.btnFillCurrentSong) {
     el.btnFillCurrentSong.hidden = !liveTitle;
@@ -2731,7 +2814,7 @@ function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlid
   mBody.appendChild(mDesc);
 
   const mActions = document.createElement('div');
-  mActions.className = 'profile-card-actions';
+  mActions.className = 'profile-card-actions is-single';
   const mBtn = document.createElement('button');
   mBtn.type = 'button';
   mBtn.className = !activeProfileId ? 'btn btn-xs btn-secondary' : 'btn btn-xs btn-primary';
@@ -2823,29 +2906,14 @@ function renderProfilesSection(profiles, activeProfileId, songProfiles, liveSlid
     actions.appendChild(btnEdit);
     actions.appendChild(btnDup);
 
-    if (!prof.builtin) {
-      const btnDel = document.createElement('button');
-      btnDel.type = 'button';
-      btnDel.className = 'btn btn-xs btn-ghost';
-      btnDel.textContent = 'Excluir';
-      btnDel.addEventListener('click', async () => {
-        const ok = await openConfirmDialog({
-          title: 'Excluir Tema',
-          message: `Deseja excluir o Tema "${prof.name}"? Os vínculos de músicas para ele também serão removidos.`,
-          confirmLabel: 'Excluir',
-          danger: true
-        });
-        if (!ok) return;
-        try {
-          const res = await postJson('/api/profiles/delete', { profileId: prof.id });
-          if (res?.state) renderState(res.state);
-          showToast(`Tema "${prof.name}" removido.`);
-        } catch (err) {
-          showToast(err?.message || 'Erro ao excluir Tema', 'error');
-        }
-      });
-      actions.appendChild(btnDel);
-    }
+    const btnDel = document.createElement('button');
+    btnDel.type = 'button';
+    btnDel.className = 'btn btn-xs btn-danger-ghost';
+    btnDel.textContent = 'Excluir';
+    btnDel.title = `Excluir Tema "${prof.name}"`;
+    btnDel.setAttribute('aria-label', `Excluir Tema ${prof.name}`);
+    btnDel.addEventListener('click', () => confirmAndDeleteProfile(prof));
+    actions.appendChild(btnDel);
 
     card.appendChild(stage);
     card.appendChild(body);
@@ -2956,7 +3024,7 @@ fetch('/api/auth/status').then(r => r.json()).then((auth) => {
   if (auth && auth.lanPinEnabled && !auth.authorized) {
     showPinUnlockModal();
   }
-}).catch(() => {});
+}).catch(() => { });
 
 // Restore last active studio tab if available
 try {

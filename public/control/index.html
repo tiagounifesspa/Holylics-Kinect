@@ -49,27 +49,30 @@
       <div class="proj-mode-group" role="group" aria-label="Controles rápidos de tela">
         <button id="btn-blackout" class="btn btn-blackout is-prominent" type="button" aria-pressed="false"
           title="F8 — Apagar tela (#000) e pausar vídeos (Atalho: B)">
-          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.1">
             <circle cx="12" cy="12" r="9" />
             <path d="M5.6 5.6l12.8 12.8" />
           </svg>
           <span id="blackout-label">Blackout</span>
           <kbd class="btn-kbd">B</kbd>
         </button>
-        <button id="btn-mode-standby" class="btn btn-mode-pill" type="button" data-proj-mode="standby-logo" aria-pressed="false"
-          title="F9 — Exibir Logo da Igreja e Contagem Pré-Culto">
+        <button id="btn-mode-standby" class="btn btn-mode-pill" type="button" data-proj-mode="standby-logo"
+          aria-pressed="false" title="F9 — Exibir Logo da Igreja e Contagem Pré-Culto">
           Logo
         </button>
-        <button id="btn-mode-clear" class="btn btn-mode-pill" type="button" data-proj-mode="clear-text" aria-pressed="false"
-          title="F10 — Limpar apenas a letra mantendo vídeo/fundo rodando">
+        <button id="btn-mode-clear" class="btn btn-mode-pill" type="button" data-proj-mode="clear-text"
+          aria-pressed="false" title="F10 — Limpar apenas a letra mantendo vídeo/fundo rodando">
           Limpar Letra
         </button>
       </div>
 
       <!-- Clean Dropdown Menu for Screens & OBS Outputs (reduces topbar clutter) -->
       <details id="screens-menu" class="screens-dropdown">
-        <summary class="btn btn-secondary screens-summary" title="Abrir Telão, Retorno de Palco ou copiar URLs para OBS">
-          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <summary class="btn btn-secondary screens-summary"
+          title="Abrir Telão, Retorno de Palco ou copiar URLs para OBS">
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <rect x="2" y="4" width="20" height="14" rx="2" />
             <path d="M8 20h8M12 18v2" />
           </svg>
@@ -86,7 +89,8 @@
             <strong>Retorno de Palco</strong>
             <span id="topbar-retorno-sub">Tela preta com letra branca, avisos e cronômetro (/retorno)</span>
           </button>
-          <button id="btn-topbar-config-displays" type="button" class="popover-item" role="menuitem" data-jump-tab="displays">
+          <button id="btn-topbar-config-displays" type="button" class="popover-item" role="menuitem"
+            data-jump-tab="displays">
             <strong>Configurar Fontes de Vídeo...</strong>
             <span>Escolher monitor de Projeção e Retorno (estilo Holyrics)</span>
           </button>
@@ -107,7 +111,8 @@
         </div>
       </details>
 
-      <button id="btn-open-cmd" class="btn btn-ghost btn-cmd-trigger" type="button" title="Busca rápida de comandos e Temas (Ctrl+K)">
+      <button id="btn-open-cmd" class="btn btn-ghost btn-cmd-trigger" type="button"
+        title="Busca rápida de comandos e Temas (Ctrl+K)">
         <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
@@ -128,14 +133,16 @@
       <div class="nav-group" role="tablist" aria-label="Abas principais do estúdio">
         <div class="nav-group-label">PROJEÇÃO</div>
         <button type="button" class="nav-item is-active" data-tab="live" role="tab" aria-selected="true">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <polygon points="6 4 20 12 6 20 6 4" />
           </svg>
           <span class="nav-text">Ao Vivo &amp; Simulador</span>
           <span class="nav-kbd">1</span>
         </button>
         <button type="button" class="nav-item" data-tab="profiles" role="tab" aria-selected="false">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <path d="M12 3l2.4 4.8L20 9l-4 3.9.9 5.6L12 15.8 7.1 18.5 8 12.9 4 9l5.6-1.2L12 3z" />
           </svg>
           <span class="nav-text">Temas</span>
@@ -144,7 +151,8 @@
 
         <div class="nav-group-label" style="margin-top:0.55rem;">ESTILO VISUAL</div>
         <button type="button" class="nav-item" data-tab="backgrounds" role="tab" aria-selected="false">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5" />
           </svg>
@@ -152,14 +160,16 @@
           <span id="nav-media-count" class="nav-badge">9</span>
         </button>
         <button type="button" class="nav-item" data-tab="typography" role="tab" aria-selected="false">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <path d="M4 7V4h16v3M9 20h6M12 4v16" />
           </svg>
           <span class="nav-text">Letras e Presets</span>
           <span class="nav-kbd">4</span>
         </button>
         <button type="button" class="nav-item" data-tab="transitions" role="tab" aria-selected="false">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <path d="M5 12h14M13 5l7 7-7 7" />
           </svg>
           <span class="nav-text">Transições</span>
@@ -169,7 +179,8 @@
         <div class="nav-group-label" style="margin-top:0.55rem;">SISTEMA</div>
         <button type="button" class="nav-item" data-tab="displays" role="tab" aria-selected="false"
           title="Identificar fontes de vídeo e escolher monitores para /stage e /retorno">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <rect x="2" y="3" width="20" height="14" rx="2" />
             <path d="M8 21h8M12 17v4" />
           </svg>
@@ -177,7 +188,8 @@
           <span id="nav-displays-badge" class="nav-badge">1</span>
         </button>
         <button type="button" class="nav-item" data-tab="integration" role="tab" aria-selected="false">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z" />
           </svg>
           <span class="nav-text">Integração Holyrics</span>
@@ -185,7 +197,8 @@
         </button>
         <button type="button" class="nav-item" data-tab="docs" role="tab" aria-selected="false"
           title="Abrir tutorial completo de conexão e utilização na mesma tela">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           </svg>
@@ -256,7 +269,8 @@
                   Vincular Música a Tema
                 </button>
               </div>
-              <div id="desk-live-text" class="desk-live-text">Os slides enviados pelo Holyrics aparecerão aqui em tempo real.</div>
+              <div id="desk-live-text" class="desk-live-text">Os slides enviados pelo Holyrics aparecerão aqui em tempo
+                real.</div>
               <div class="desk-next-strip">
                 <span class="desk-next-pill">PRÓXIMO</span>
                 <div id="desk-next-text" class="desk-next-text">Aguardando próximo slide...</div>
@@ -290,14 +304,16 @@
                 <div>
                   <div class="hero-eyebrow">TELA DE RETORNO (/retorno)</div>
                   <h3 class="clean-card-title">Exibição no Palco</h3>
-                  <p class="muted small-text">Fundo totalmente preto com letra branca. Defina abaixo se avisos e cronômetro devem aparecer.</p>
+                  <p class="muted small-text">Fundo totalmente preto com letra branca. Defina abaixo se avisos e
+                    cronômetro devem aparecer.</p>
                 </div>
                 <div class="retorno-head-actions">
-                  <button id="btn-retorno-config-display" type="button" class="btn btn-xs btn-secondary" data-jump-tab="displays"
-                    title="Escolher em qual monitor a tela de retorno será aberta">
+                  <button id="btn-retorno-config-display" type="button" class="btn btn-xs btn-secondary"
+                    data-jump-tab="displays" title="Escolher em qual monitor a tela de retorno será aberta">
                     <span id="retorno-display-chip">Fonte: Aba do Navegador</span>
                   </button>
-                  <button id="btn-retorno-open-configured" type="button" class="btn btn-xs btn-primary">Abrir Tela de Retorno</button>
+                  <button id="btn-retorno-open-configured" type="button" class="btn btn-xs btn-primary">Abrir Tela de
+                    Retorno</button>
                 </div>
               </div>
 
@@ -330,7 +346,8 @@
               <article class="studio-card clean-card">
                 <div class="hero-eyebrow">AVISOS PARA O PALCO</div>
                 <h3 class="clean-card-title">Recado Privado</h3>
-                <p class="muted small-text" style="margin-bottom:0.55rem;">Visível apenas na tela de retorno — nunca aparece no telão ou no OBS.</p>
+                <p class="muted small-text" style="margin-bottom:0.55rem;">Visível apenas na tela de retorno — nunca
+                  aparece no telão ou no OBS.</p>
 
                 <form id="stage-msg-form" class="retorno-msg-form">
                   <input id="input-stage-msg" type="text" aria-label="Recado privado para o palco"
@@ -341,7 +358,8 @@
                       Destacar aviso (pulsante)
                     </label>
                     <button type="submit" class="btn btn-xs btn-primary">Enviar ao Palco</button>
-                    <button id="btn-clear-stage-msg" type="button" class="btn btn-xs btn-secondary">Limpar Aviso</button>
+                    <button id="btn-clear-stage-msg" type="button" class="btn btn-xs btn-secondary">Limpar
+                      Aviso</button>
                   </div>
                   <div id="stage-msg-status" class="muted small-text">Nenhum recado ativo no Retorno de Palco.</div>
                 </form>
@@ -350,31 +368,37 @@
               <article class="studio-card clean-card">
                 <div class="hero-eyebrow">TEMPO DE MINISTRAÇÃO</div>
                 <h3 class="clean-card-title">Cronômetro do Sermão / Louvor</h3>
-                <p class="muted small-text" style="margin-bottom:0.65rem;">Exibido em branco sobre preto no retorno; pulsa ao zerar o tempo.</p>
+                <p class="muted small-text" style="margin-bottom:0.65rem;">Exibido em branco sobre preto no retorno;
+                  pulsa ao zerar o tempo.</p>
                 <div class="timer-presets-row">
                   <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="5">5 min</button>
                   <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="15">15 min</button>
                   <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="30">30 min</button>
                   <button type="button" class="btn btn-xs btn-secondary" data-timer-preset="45">45 min</button>
-                  <input id="input-timer-minutes" type="number" min="1" max="360" value="30" aria-label="Duração em minutos" class="timer-mins-input" />
-                  <input id="input-timer-label" type="text" value="Sermão" aria-label="Rótulo do cronômetro" class="timer-label-input" placeholder="Rótulo" />
+                  <input id="input-timer-minutes" type="number" min="1" max="360" value="30"
+                    aria-label="Duração em minutos" class="timer-mins-input" />
+                  <input id="input-timer-label" type="text" value="Sermão" aria-label="Rótulo do cronômetro"
+                    class="timer-label-input" placeholder="Rótulo" />
                 </div>
                 <div class="timer-controls-row">
                   <button id="btn-timer-start" type="button" class="btn btn-primary">
-                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2">
                       <polygon points="6 4 20 12 6 20 6 4" />
                     </svg>
                     Iniciar Cronômetro
                   </button>
                   <button id="btn-timer-pause" type="button" class="btn btn-secondary">
-                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2">
                       <rect x="6" y="4" width="4" height="16" />
                       <rect x="14" y="4" width="4" height="16" />
                     </svg>
                     Pausar
                   </button>
                   <button id="btn-timer-reset" type="button" class="btn btn-ghost">
-                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2">
                       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                       <path d="M3 3v5h5" />
                     </svg>
@@ -390,9 +414,11 @@
             <article class="studio-card clean-card">
               <div class="hero-eyebrow">ORDEM DO CULTO</div>
               <h3 class="clean-card-title">Repertório (Setlist)</h3>
-              <p class="muted small-text" style="margin-bottom:0.6rem;">Adicione as músicas do culto e vincule cada uma ao seu Tema em 1 passo.</p>
+              <p class="muted small-text" style="margin-bottom:0.6rem;">Adicione as músicas do culto e vincule cada uma
+                ao seu Tema em 1 passo.</p>
               <form id="setlist-form" class="inline-add-form">
-                <input id="input-setlist-title" type="text" aria-label="Nome da música no repertório" placeholder="Ex.: Poderoso Deus" required />
+                <input id="input-setlist-title" type="text" aria-label="Nome da música no repertório"
+                  placeholder="Ex.: Poderoso Deus" required />
                 <select id="select-setlist-profile" aria-label="Tema para esta música"></select>
                 <button type="submit" class="btn btn-xs btn-primary">+ Adicionar</button>
               </form>
@@ -405,15 +431,19 @@
                   <div class="hero-eyebrow">PROJEÇÃO EM 1 CLIQUE</div>
                   <h3 class="clean-card-title">Avisos Rápidos &amp; QR Code</h3>
                 </div>
-                <button id="btn-clear-qr-overlay" type="button" class="btn btn-xs btn-secondary" hidden>Ocultar QR</button>
+                <button id="btn-clear-qr-overlay" type="button" class="btn btn-xs btn-secondary" hidden>Ocultar
+                  QR</button>
               </div>
               <div id="quick-alerts-list" class="qalerts-list"></div>
               <details class="clean-sub-disclosure">
                 <summary>+ Criar novo aviso ou QR Code</summary>
                 <form id="quick-alert-form" class="qalert-add-form" style="margin-top:0.65rem;">
-                  <input id="input-qalert-label" type="text" aria-label="Título do aviso rápido" placeholder="Título (ex.: Ofertas / Wi-Fi)" />
-                  <input id="input-qalert-text" type="text" aria-label="Texto do aviso" placeholder="Texto do aviso ou descrição..." />
-                  <input id="input-qalert-qr" type="text" aria-label="Link opcional para QR Code" placeholder="Link opcional p/ QR Code no telão" />
+                  <input id="input-qalert-label" type="text" aria-label="Título do aviso rápido"
+                    placeholder="Título (ex.: Ofertas / Wi-Fi)" />
+                  <input id="input-qalert-text" type="text" aria-label="Texto do aviso"
+                    placeholder="Texto do aviso ou descrição..." />
+                  <input id="input-qalert-qr" type="text" aria-label="Link opcional para QR Code"
+                    placeholder="Link opcional p/ QR Code no telão" />
                   <button type="submit" class="btn btn-xs btn-primary">Salvar Aviso / QR</button>
                 </form>
               </details>
@@ -427,15 +457,18 @@
                 <label for="custom-sim-text">PROJEÇÃO RÁPIDA (DIGITE E PROJETE NA HORA)</label>
                 <span class="muted small-text">Atalho: Ctrl + Enter</span>
               </div>
-              <select id="custom-sim-type" class="custom-sim-type" aria-label="Tipo de conteúdo" title="Tipo de conteúdo">
+              <select id="custom-sim-type" class="custom-sim-type" aria-label="Tipo de conteúdo"
+                title="Tipo de conteúdo">
                 <option value="song">Letra de Música</option>
                 <option value="bible">Versículo Bíblico</option>
               </select>
-              <input id="custom-sim-ref" type="text" aria-label="Referência bíblica" placeholder="Referência (ex.: João 3:16 NVI)" hidden />
+              <input id="custom-sim-ref" type="text" aria-label="Referência bíblica"
+                placeholder="Referência (ex.: João 3:16 NVI)" hidden />
               <textarea id="custom-sim-text" rows="3"
                 placeholder="Digite uma letra ou versículo para projetar na hora...&#10;Dica: use [ribbon], [emerald], [orbit] ou **palavra**"></textarea>
               <button id="btn-sim-send-custom" class="btn btn-primary btn-full btn-project-cta" type="button">
-                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.1">
                   <path d="M22 2L11 13" />
                   <polygon points="22 2 15 22 11 13 2 9 22 2" />
                 </svg>
@@ -444,7 +477,8 @@
             </div>
 
             <div>
-              <div class="desk-mini-label" style="margin-bottom:0.55rem;">SLIDES DE DEMONSTRAÇÃO (CLIQUE PARA TESTAR ESTILOS)</div>
+              <div class="desk-mini-label" style="margin-bottom:0.55rem;">SLIDES DE DEMONSTRAÇÃO (CLIQUE PARA TESTAR
+                ESTILOS)</div>
               <div id="sim-slide-list" class="sim-list"></div>
             </div>
           </div>
@@ -457,10 +491,16 @@
               <h2>Temas</h2>
             </div>
             <div class="profiles-head-actions">
-              <button id="btn-export-backup" class="btn btn-xs btn-secondary" type="button" title="Exportar Temas e vínculos em JSON">
+              <button id="btn-restore-builtin-profiles" class="btn btn-xs btn-ghost" type="button"
+                title="Restaurar temas padrão excluídos" hidden>
+                Restaurar Padrões
+              </button>
+              <button id="btn-export-backup" class="btn btn-xs btn-secondary" type="button"
+                title="Exportar Temas e vínculos em JSON">
                 Exportar Backup
               </button>
-              <button id="btn-import-backup" class="btn btn-xs btn-secondary" type="button" title="Restaurar Temas de um arquivo JSON">
+              <button id="btn-import-backup" class="btn btn-xs btn-secondary" type="button"
+                title="Restaurar Temas de um arquivo JSON">
                 Importar Backup
               </button>
               <input id="input-import-backup" type="file" accept=".json,application/json" hidden />
@@ -550,15 +590,15 @@
                           <button type="button" class="swatch pe-swatch" data-color="#A855F7" style="--c:#A855F7"
                             aria-label="Roxo Glória" title="Roxo Glória"></button>
                         </div>
-                        <input id="pe-color" type="color" value="#E5192D" aria-label="Escolher cor personalizada" title="Escolher cor personalizada" />
+                        <input id="pe-color" type="color" value="#E5192D" aria-label="Escolher cor personalizada"
+                          title="Escolher cor personalizada" />
                       </div>
                     </div>
                   </div>
 
                   <div class="field">
                     <label for="pe-desc">Descrição do Momento</label>
-                    <input id="pe-desc" type="text"
-                      placeholder="Para qual momento/estilo de música usar este Tema" />
+                    <input id="pe-desc" type="text" placeholder="Para qual momento/estilo de música usar este Tema" />
                   </div>
                 </div>
 
@@ -666,6 +706,9 @@
                 </div>
 
                 <div class="form-actions pe-footer-actions">
+                  <button id="btn-delete-profile-editor" type="button" class="btn btn-danger-ghost pe-delete-btn" hidden>
+                    Excluir Tema
+                  </button>
                   <button type="submit" class="btn btn-primary">Salvar Tema</button>
                   <button id="btn-cancel-editor" type="button" class="btn btn-secondary">Cancelar</button>
                 </div>
@@ -688,8 +731,8 @@
             </div>
 
             <form id="song-link-form" class="song-link-form">
-              <input id="input-song-title" type="text" aria-label="Nome da música no Holyrics" placeholder="Nome da música no Holyrics (ex.: Poderoso Deus)"
-                required />
+              <input id="input-song-title" type="text" aria-label="Nome da música no Holyrics"
+                placeholder="Nome da música no Holyrics (ex.: Poderoso Deus)" required />
               <select id="select-song-profile" aria-label="Tema vinculado à música"></select>
               <button type="submit" class="btn btn-primary">Vincular Música</button>
             </form>
@@ -707,7 +750,8 @@
             <div class="panel-head-actions">
               <button id="btn-add-video" class="btn btn-primary" type="button"
                 title="Adicionar vídeos (.mp4, .webm) ou imagens (.jpg, .png, .webp)">
-                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.2">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 <span id="btn-add-video-label">Adicionar Vídeo</span>
@@ -747,7 +791,8 @@
               <div class="standby-logo-row">
                 <img id="standby-logo-preview" class="standby-logo-thumb" alt="Logo da igreja" hidden />
                 <div class="standby-logo-actions">
-                  <button id="btn-upload-logo" type="button" class="btn btn-xs btn-primary">Enviar Logo da Igreja</button>
+                  <button id="btn-upload-logo" type="button" class="btn btn-xs btn-primary">Enviar Logo da
+                    Igreja</button>
                   <input id="input-upload-logo" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/*" hidden />
                   <button id="btn-delete-logo" type="button" class="btn btn-xs btn-ghost" hidden>Remover Logo</button>
                   <label class="checkbox-label">
@@ -757,9 +802,12 @@
                 </div>
               </div>
               <div class="standby-countdown-row">
-                <input id="input-standby-msg" type="text" aria-label="Mensagem de espera pré-culto" placeholder="Ex.: O culto começa em" />
-                <input id="input-standby-mins" type="number" min="1" max="180" value="5" aria-label="Minutos da contagem pré-culto" class="timer-mins-input" />
-                <button id="btn-standby-start" type="button" class="btn btn-xs btn-primary">Iniciar Pré-Culto (F9)</button>
+                <input id="input-standby-msg" type="text" aria-label="Mensagem de espera pré-culto"
+                  placeholder="Ex.: O culto começa em" />
+                <input id="input-standby-mins" type="number" min="1" max="180" value="5"
+                  aria-label="Minutos da contagem pré-culto" class="timer-mins-input" />
+                <button id="btn-standby-start" type="button" class="btn btn-xs btn-primary">Iniciar Pré-Culto
+                  (F9)</button>
                 <button id="btn-standby-stop" type="button" class="btn btn-xs btn-secondary">Encerrar F9</button>
               </div>
             </div>
@@ -806,12 +854,15 @@
             <div>
               <h2>Fontes de Vídeo &amp; Monitores</h2>
               <p class="muted">Identifique as saídas de vídeo conectadas ao computador e defina em qual tela abrir a
-                <strong>Projeção (<code>/stage</code>)</strong> e o <strong>Retorno (<code>/retorno</code>)</strong>, igual ao Holyrics.</p>
+                <strong>Projeção (<code>/stage</code>)</strong> e o <strong>Retorno (<code>/retorno</code>)</strong>,
+                igual ao Holyrics.
+              </p>
             </div>
             <div class="displays-head-actions">
               <button id="btn-identify-displays" type="button" class="btn btn-primary"
                 title="Exibe o número de cada monitor diretamente nas telas conectadas por 4 segundos">
-                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.1">
                   <rect x="2" y="3" width="20" height="14" rx="2" />
                   <path d="M12 7v6M10 9l2-2 2 2M8 21h8M12 17v4" />
                 </svg>
@@ -838,7 +889,8 @@
               <span id="displays-detected-summary" class="displays-summary-pill">Detectando fontes de vídeo...</span>
             </div>
 
-            <div id="displays-map-stage" class="displays-map-stage" aria-label="Mapa visual das fontes de vídeo conectadas"></div>
+            <div id="displays-map-stage" class="displays-map-stage"
+              aria-label="Mapa visual das fontes de vídeo conectadas"></div>
             <div id="displays-alerts" class="displays-alerts" hidden></div>
           </article>
 
@@ -1016,7 +1068,8 @@
               <div class="mobile-qr-wrap">
                 <div id="mobile-remote-qr" class="mobile-qr-box"></div>
                 <div>
-                  <p class="muted small-text">Aponte a câmera do celular ou iPad na mesma rede da igreja para abrir o painel remoto:</p>
+                  <p class="muted small-text">Aponte a câmera do celular ou iPad na mesma rede da igreja para abrir o
+                    painel remoto:</p>
                   <code id="mobile-remote-url" class="small-code">localhost:3456/control</code>
                 </div>
               </div>
@@ -1102,10 +1155,13 @@
         </div>
 
         <div id="monitor-transport" class="monitor-transport" aria-label="Controles de navegação do simulador">
-          <button id="btn-sim-prev" class="btn btn-transport" type="button" title="Slide anterior do Simulador">← Sim</button>
-          <button id="btn-sim-next" class="btn btn-transport" type="button" title="Próximo slide do Simulador">Sim →</button>
+          <button id="btn-sim-prev" class="btn btn-transport" type="button" title="Slide anterior do Simulador">←
+            Sim</button>
+          <button id="btn-sim-next" class="btn btn-transport" type="button" title="Próximo slide do Simulador">Sim
+            →</button>
           <button id="btn-sim-hide" class="btn btn-transport" type="button" title="Limpar texto na tela (Atalho: H)">
-            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
               <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
               <line x1="1" y1="1" x2="23" y2="23" />
@@ -1123,14 +1179,18 @@
             <span id="inspector-mode-sub" class="inspector-sub">Ajustes instantâneos no telão</span>
           </div>
           <div class="inspector-head-actions">
-            <button id="btn-undo-display" type="button" class="btn btn-xs btn-ghost" title="Desfazer último ajuste (Ctrl+Z)" aria-label="Desfazer" disabled>
-              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button id="btn-undo-display" type="button" class="btn btn-xs btn-ghost"
+              title="Desfazer último ajuste (Ctrl+Z)" aria-label="Desfazer" disabled>
+              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
                 <path d="M9 14L4 9l5-5" />
                 <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
               </svg>
             </button>
-            <button id="btn-redo-display" type="button" class="btn btn-xs btn-ghost" title="Refazer ajuste (Ctrl+Y)" aria-label="Refazer" disabled>
-              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button id="btn-redo-display" type="button" class="btn btn-xs btn-ghost" title="Refazer ajuste (Ctrl+Y)"
+              aria-label="Refazer" disabled>
+              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
                 <path d="M15 14l5-5-5-5" />
                 <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
               </svg>
@@ -1146,24 +1206,24 @@
           <div class="insp-section">
             <div class="insp-label">Cor de Destaque</div>
             <div class="swatch-row" id="accent-swatches">
-              <button type="button" class="swatch" data-color="#E5192D" style="--c:#E5192D"
-                aria-label="Vermelho Chama" title="Vermelho Chama"></button>
-              <button type="button" class="swatch" data-color="#F97316" style="--c:#F97316"
-                aria-label="Laranja Fogo" title="Laranja Fogo"></button>
-              <button type="button" class="swatch" data-color="#F5A623" style="--c:#F5A623"
-                aria-label="Dourado" title="Dourado"></button>
-              <button type="button" class="swatch" data-color="#34D399" style="--c:#34D399"
-                aria-label="Esmeralda" title="Esmeralda"></button>
-              <button type="button" class="swatch" data-color="#F5D08A" style="--c:#F5D08A"
-                aria-label="Ouro Champanhe" title="Ouro Champanhe"></button>
-              <button type="button" class="swatch" data-color="#2563EB" style="--c:#2563EB"
-                aria-label="Azul Elétrico" title="Azul Elétrico"></button>
-              <button type="button" class="swatch" data-color="#06B6D4" style="--c:#06B6D4"
-                aria-label="Ciano Neon" title="Ciano Neon"></button>
+              <button type="button" class="swatch" data-color="#E5192D" style="--c:#E5192D" aria-label="Vermelho Chama"
+                title="Vermelho Chama"></button>
+              <button type="button" class="swatch" data-color="#F97316" style="--c:#F97316" aria-label="Laranja Fogo"
+                title="Laranja Fogo"></button>
+              <button type="button" class="swatch" data-color="#F5A623" style="--c:#F5A623" aria-label="Dourado"
+                title="Dourado"></button>
+              <button type="button" class="swatch" data-color="#34D399" style="--c:#34D399" aria-label="Esmeralda"
+                title="Esmeralda"></button>
+              <button type="button" class="swatch" data-color="#F5D08A" style="--c:#F5D08A" aria-label="Ouro Champanhe"
+                title="Ouro Champanhe"></button>
+              <button type="button" class="swatch" data-color="#2563EB" style="--c:#2563EB" aria-label="Azul Elétrico"
+                title="Azul Elétrico"></button>
+              <button type="button" class="swatch" data-color="#06B6D4" style="--c:#06B6D4" aria-label="Ciano Neon"
+                title="Ciano Neon"></button>
               <button type="button" class="swatch" data-color="#8B5CF6" style="--c:#8B5CF6"
                 aria-label="Violeta Adoração" title="Violeta Adoração"></button>
-              <button type="button" class="swatch" data-color="#FFFFFF" style="--c:#FFFFFF"
-                aria-label="Branco Puro" title="Branco Puro"></button>
+              <button type="button" class="swatch" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="Branco Puro"
+                title="Branco Puro"></button>
               <label class="swatch-custom-wrap" title="Escolher outra cor">
                 <input id="input-accent-custom" type="color" value="#E5192D" aria-label="Escolher outra cor" />
               </label>
@@ -1303,7 +1363,8 @@
   <!-- COMMAND PALETTE (Ctrl+K) -->
   <div id="cmd-palette-backdrop" class="studio-modal-backdrop" hidden>
     <div class="studio-modal cmd-modal" role="dialog" aria-modal="true" aria-label="Busca rápida de comandos">
-      <input id="cmd-palette-input" type="text" placeholder="Buscar Tema, Blackout, Retorno, Aba... (Esc para fechar)" />
+      <input id="cmd-palette-input" type="text"
+        placeholder="Buscar Tema, Blackout, Retorno, Aba... (Esc para fechar)" />
       <div id="cmd-palette-list" class="cmd-list"></div>
     </div>
   </div>

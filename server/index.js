@@ -1212,6 +1212,13 @@ export function createServerApp({
         return;
       }
 
+      if (pathname === '/api/profiles/restore-builtins') {
+        configStore.restoreBuiltinProfiles();
+        stateManager.onConfigChanged();
+        sendJson(res, 200, { ok: true, state: buildFullStatePayload() });
+        return;
+      }
+
       if (pathname === '/api/profiles/song-link') {
         configStore.linkSongProfile(
           typeof body.title === 'string' ? body.title : '',

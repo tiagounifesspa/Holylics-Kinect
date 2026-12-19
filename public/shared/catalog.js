@@ -23,7 +23,13 @@ export const PRESET_CATALOG = Object.freeze([
   { id: 'emerald-editorial', label: 'Esmeralda Editorial', desc: 'Alternância sans + serif itálico com respiração editorial', sample: 'Tua Presença', miniClass: 'mini-emerald-editorial', kinetic: true },
   { id: 'worship-focus', label: 'Foco Adoração', desc: 'Palavra central luminosa em halo esmeralda suave', sample: 'EM TEU NOME', miniClass: 'mini-worship-focus', kinetic: true },
   { id: 'golden-orbit', label: 'Órbita Dourada', desc: 'Palavra focal gigante em ouro champanhe estendido', sample: 'GLÓRIA', miniClass: 'mini-golden-orbit', kinetic: true },
-  { id: 'glory-spotlight', label: 'Holofote de Glória', desc: 'Feixe luminoso dourado com destaque majestoso', sample: 'REI ETERNO', miniClass: 'mini-glory-spotlight', kinetic: true }
+  { id: 'glory-spotlight', label: 'Holofote de Glória', desc: 'Feixe luminoso dourado com destaque majestoso', sample: 'REI ETERNO', miniClass: 'mini-glory-spotlight', kinetic: true },
+  // Coleção Lyric Pro — Jovem, Cromo, Neon Líquido & Carimbo
+  { id: 'jovem-karaoke', label: 'Jovem (Tarja Dinâmica)', desc: 'Destaque móvel elástico acompanhando palavra por palavra', sample: 'SILÊNCIO', miniClass: 'mini-jovem-karaoke', kinetic: true },
+  { id: 'cromo-scan', label: 'Cromo (Varredura)', desc: 'Linha de scanner luminosa revelando título largo monumental', sample: 'ESCURIDÃO', miniClass: 'mini-cromo-scan', kinetic: true },
+  { id: 'cromo-y2k', label: 'Cromo Y2K (Metálico)', desc: 'Caligrafia fluida + palavra cromada com reflexo especular a 105°', sample: 'TUA VOZ', miniClass: 'mini-cromo-y2k', kinetic: true },
+  { id: 'neon-liquido', label: 'Neon Líquido (RGB)', desc: 'Contraste ultra-espaçado + palavra-chave com aberração RGB viva', sample: 'INTEIRO', miniClass: 'mini-neon-liquido', kinetic: true },
+  { id: 'carimbo-stamp', label: 'Carimbo (Selo Sólido)', desc: 'Palavra-chave em bloco retangular chapado com batida de carimbo', sample: 'GLÓRIA', miniClass: 'mini-carimbo-stamp', kinetic: true }
 ]);
 
 export const KINETIC_PRESETS = Object.freeze(
@@ -70,7 +76,13 @@ export const TRANSITION_CATALOG = Object.freeze([
   { id: 'drift-editorial', label: 'Deriva Editorial', desc: 'Deslize lateral suave e elegante em baixa velocidade.' },
   { id: 'zoom-dissolve', label: 'Zoom Dissolve', desc: 'Aproximação contínua cinematográfica com fade.' },
   { id: 'curtain-wipe', label: 'Abertura em Cortina', desc: 'Revelação horizontal simétrica de impacto majestoso.' },
-  { id: 'iris-sweep', label: 'Varredura de Íris', desc: 'Abertura radial luminosa a partir do centro.' }
+  { id: 'iris-sweep', label: 'Varredura de Íris', desc: 'Abertura radial luminosa a partir do centro.' },
+  // Coleção Lyric Pro — Transições
+  { id: 'jovem-rise', label: 'Subida Jovem (Rise)', desc: 'Cada palavra sobe do desfoque em cascata ágil de louvor jovem.' },
+  { id: 'cromo-scan', label: 'Varredura Cromo (Scan)', desc: 'Revelação vertical progressiva com convergência de espaçamento.' },
+  { id: 'liquid-zoom', label: 'Zoom Elástico (Líquido)', desc: 'Expansão do centro com leve overshoot elástico estilo neon líquido.' },
+  { id: 'carimbo-slam', label: 'Batida de Carimbo (Slam)', desc: 'Impacto pesado de escala grande para normal com quique de selo.' },
+  { id: 'shutter-flash', label: 'Fresta de Luz (Shutter)', desc: 'Abertura vertical em fresta cinematográfica com flash luminoso.' }
 ]);
 
 export const VALID_TRANSITIONS = Object.freeze(
@@ -98,7 +110,13 @@ export const LETTER_STYLE_CATALOG = Object.freeze([
   { id: 'emerald-italic', label: 'Esmeralda Itálico', desc: 'Playfair Display • brilho jade editorial', sample: 'Tua Presença', sampleClass: 'sample-emerald-italic' },
   { id: 'jade-clean', label: 'Jade Minimalista', desc: 'Montserrat • limpo com nuance esmeralda', sample: 'PAZ PROFUNDA', sampleClass: 'sample-jade-clean' },
   { id: 'champagne-wide', label: 'Champanhe Estendido', desc: 'Unbounded • ouro champanhe luminoso', sample: 'GLÓRIA REAL', sampleClass: 'sample-champagne-wide' },
-  { id: 'liquid-gold', label: 'Ouro Líquido', desc: 'Cinzel • gradiente ouro brilhante', sample: 'SANTO REI', sampleClass: 'sample-liquid-gold' }
+  { id: 'liquid-gold', label: 'Ouro Líquido', desc: 'Cinzel • gradiente ouro brilhante', sample: 'SANTO REI', sampleClass: 'sample-liquid-gold' },
+  // Coleção Lyric Pro — Estilos de Letra
+  { id: 'jovem-block', label: 'Jovem Block', desc: 'Montserrat Black • caixa alta urbana com brilho teal', sample: 'MEU LUGAR', sampleClass: 'sample-jovem-block' },
+  { id: 'cromo-y2k', label: 'Cromo Y2K Metálico', desc: 'Unbounded • gradiente cromado 5 tons com brilho vivo', sample: 'CROMO Y2K', sampleClass: 'sample-cromo-y2k' },
+  { id: 'cromo-ice', label: 'Cromo Gelo & Prata', desc: 'Unbounded • branco gelo azulado cinematográfico', sample: 'TUA VOZ', sampleClass: 'sample-cromo-ice' },
+  { id: 'neon-liquido', label: 'Neon Líquido RGB', desc: 'Montserrat Black • aberração cromática RGB animada', sample: 'NEON RGB', sampleClass: 'sample-neon-liquido' },
+  { id: 'carimbo-ink', label: 'Carimbo Editorial', desc: 'Anton • selo gráfico chapado de alto contraste', sample: 'CARIMBO', sampleClass: 'sample-carimbo-ink' }
 ]);
 
 export const VALID_LETTER_STYLES = Object.freeze(

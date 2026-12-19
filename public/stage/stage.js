@@ -84,7 +84,24 @@ let swapTimer = null;
 let cursorTimer = null;
 let mediaCleanupTimer = null;
 let standbyTickTimer = null;
+let jovemKaraokeTimers = [];
 let currentStandbyCountdown = null;
+
+function clearJovemKaraokeTimers() {
+  while (jovemKaraokeTimers.length > 0) {
+    clearTimeout(jovemKaraokeTimers.pop());
+  }
+}
+
+function getContrastInk(hex) {
+  const clean = (hex || '#E5192D').replace('#', '');
+  if (clean.length !== 6) return '#FFF8EF';
+  const r = Number.parseInt(clean.slice(0, 2), 16) / 255;
+  const g = Number.parseInt(clean.slice(2, 4), 16) / 255;
+  const b = Number.parseInt(clean.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.42 ? '#141210' : '#FFF8EF';
+}
 let sseSource = null;
 let sseWatchdogTimer = null;
 let sseReconnectTimer = null;
@@ -149,6 +166,7 @@ function applyDisplayConfig(display, backgroundItems = []) {
   currentFontScalePercent = rawScale;
   root.style.setProperty('--accent-color', accent);
   root.style.setProperty('--accent-glow', hexToRgba(accent, 0.58));
+  root.style.setProperty('--stamp-ink', getContrastInk(accent));
   root.style.setProperty('--font-scale', String(currentFontScalePercent / 100));
   root.style.setProperty('--scrim-opacity', String(display.scrimOpacity ?? 0.35));
   root.style.setProperty('--safe-margin-pct', String(display.safeMarginPct ?? 6));
@@ -216,7 +234,7 @@ function setVideosPausedForBlackout(paused) {
     if (paused) {
       v.pause();
     } else if (v.classList.contains('is-active') && !document.hidden) {
-      v.play().catch(() => {});
+      v.play().catch(() => { });
     }
   }
 }
@@ -552,7 +570,9 @@ function buildSlideDom(slide, presetName, display = {}) {
   }
 
   const effectiveTransition = queryTransition || display?.transition || 'preset';
-  const useWordSpans = effectiveTransition === 'word-blur';
+  const useWordSpans = effectiveTransition === 'word-blur'
+    || effectiveTransition === 'jovem-rise'
+    || (!isBible && presetName === 'jovem-karaoke');
   let wordCounter = 0;
 
   lines.forEach((lineObj, idx) => {
@@ -639,35 +659,116 @@ function buildSlideDom(slide, presetName, display = {}) {
       if (idx === heroIdx || lines.length === 1) {
         lineEl.classList.add('is-hero');
       }
+    } else if (!isBible && presetName === 'jovem-karaoke') {
+      if (idx === heroIdx || lines.length === 1) {
+        lineEl.classList.add('is-hero');
+      } else {
+        lineEl.classList.add('is-jovem-tier');
+      }
+    } else if (!isBible && presetName === 'cromo-scan') {
+      if (idx === heroIdx || lines.length === 1) {
+        lineEl.classList.add('is-hero');
+      } else {
+        lineEl.classList.add('is-cromo-tier');
+      }
+    } else if (!isBible && presetName === 'cromo-y2k') {
+      if (idx === heroIdx || lines.length === 1) {
+        lineEl.classList.add('is-hero');
+      } else {
+        lineEl.classList.add('is-y2k-script');
+      }
+    } else if (!isBible && presetName === 'neon-liquido') {
+      if (idx === heroIdx || lines.length === 1) {
+        lineEl.classList.add('is-hero');
+      } else {
+        lineEl.classList.add('is-liquid-tier');
+      }
+    } else if (!isBible && presetName === 'carimbo-stamp') {
+      if (idx === heroIdx || lines.length === 1) {
+        lineEl.classList.add('is-hero');
+        const plainUpper = String(lineObj.text || '').toUpperCase();
+        if (/[ÀÁÂÃÉÊÍÓÔÕÚÑ]/.test(plainUpper)) {
+          lineEl.classList.add('has-top-accent');
+        }
+      } else {
+        lineEl.classList.add('is-carimbo-tier');
+      }
     }
 
     const segments = Array.isArray(lineObj.segments) && lineObj.segments.length > 0
       ? lineObj.segments
       : [{ text: lineObj.text || '', accent: false }];
 
-    segments.forEach((seg) => {
-      const formatted = formatSegmentText(seg.text, textCase);
-      if (useWordSpans) {
-        const parts = formatted.split(/(\s+)/);
-        parts.forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) {
-            lineEl.appendChild(document.createTextNode(part));
-            return;
-          }
-          const wSpan = document.createElement('span');
-          wSpan.className = seg.accent ? 'lyric-segment is-accent lyric-word' : 'lyric-segment lyric-word';
-          wSpan.style.setProperty('--word-idx', String(wordCounter++));
-          wSpan.textContent = part;
-          lineEl.appendChild(wSpan);
-        });
-      } else {
-        const span = document.createElement('span');
-        span.className = seg.accent ? 'lyric-segment is-accent' : 'lyric-segment';
-        span.textContent = formatted;
-        lineEl.appendChild(span);
+    const isCromoY2kHero = !isBible && presetName === 'cromo-y2k' && lineEl.classList.contains('is-hero');
+    const isNeonLiquidHero = !isBible && presetName === 'neon-liquido' && lineEl.classList.contains('is-hero');
+    const isCarimboHero = !isBible && presetName === 'carimbo-stamp' && lineEl.classList.contains('is-hero');
+
+    if (isCromoY2kHero) {
+      const fullText = segments.map((s) => formatSegmentText(s.text, textCase)).join('');
+      const wrap = document.createElement('span');
+      wrap.className = 'cromo-y2k-hero-wrap';
+      const base = document.createElement('span');
+      base.className = 'cromo-y2k-base';
+      base.textContent = fullText;
+      const sweep = document.createElement('span');
+      sweep.className = 'cromo-y2k-sweep';
+      sweep.setAttribute('aria-hidden', 'true');
+      sweep.textContent = fullText;
+      wrap.appendChild(base);
+      wrap.appendChild(sweep);
+      lineEl.appendChild(wrap);
+    } else if (isNeonLiquidHero) {
+      const fullText = segments.map((s) => formatSegmentText(s.text, textCase)).join('');
+      const wrap = document.createElement('span');
+      wrap.className = 'liquid-rgb-wrap';
+      const host = document.createElement('span');
+      host.className = 'liquid-rgb-host';
+      host.textContent = fullText;
+      wrap.appendChild(host);
+      ['is-r', 'is-g', 'is-b'].forEach((chClass) => {
+        const layer = document.createElement('span');
+        layer.className = `liquid-rgb-layer ${chClass}`;
+        layer.setAttribute('aria-hidden', 'true');
+        layer.textContent = fullText;
+        wrap.appendChild(layer);
+      });
+      lineEl.appendChild(wrap);
+    } else {
+      const targetParent = isCarimboHero ? document.createElement('span') : lineEl;
+      if (isCarimboHero) {
+        targetParent.className = 'carimbo-stamp-box';
+        lineEl.appendChild(targetParent);
       }
-    });
+
+      segments.forEach((seg) => {
+        const formatted = formatSegmentText(seg.text, textCase);
+        if (useWordSpans) {
+          const parts = formatted.split(/(\s+)/);
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              targetParent.appendChild(document.createTextNode(part));
+              return;
+            }
+            const wSpan = document.createElement('span');
+            wSpan.className = [
+              'lyric-segment',
+              seg.accent ? 'is-accent' : '',
+              'lyric-word',
+              (!isBible && presetName === 'jovem-karaoke') ? 'jovem-word' : ''
+            ].filter(Boolean).join(' ');
+            wSpan.style.setProperty('--word-idx', String(wordCounter++));
+            wSpan.textContent = part;
+            targetParent.appendChild(wSpan);
+          });
+        } else {
+          const span = document.createElement('span');
+          span.className = seg.accent ? 'lyric-segment is-accent' : 'lyric-segment';
+          span.textContent = formatted;
+          targetParent.appendChild(span);
+        }
+      });
+    }
 
     stack.appendChild(lineEl);
   });
@@ -756,6 +857,28 @@ function buildSlideDom(slide, presetName, display = {}) {
     return wrapper;
   }
 
+  if (!isBible && presetName === 'jovem-karaoke') {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'jovem-wrapper';
+    const bar = document.createElement('i');
+    bar.className = 'jovem-fx-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    wrapper.appendChild(bar);
+    wrapper.appendChild(stack);
+    return wrapper;
+  }
+
+  if (!isBible && presetName === 'cromo-scan') {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cromo-scan-wrapper';
+    const scanline = document.createElement('div');
+    scanline.className = 'cromo-scanline';
+    scanline.setAttribute('aria-hidden', 'true');
+    wrapper.appendChild(stack);
+    wrapper.appendChild(scanline);
+    return wrapper;
+  }
+
   return stack;
 }
 
@@ -833,13 +956,63 @@ function autoFitSlide() {
   }
 }
 
+function startJovemKaraokeHighlight() {
+  clearJovemKaraokeTimers();
+  if (document.body.classList.contains('perf-mode')) return;
+  const wrapper = container.querySelector('.jovem-wrapper');
+  const bar = wrapper?.querySelector('.jovem-fx-bar');
+  const words = wrapper ? [...wrapper.querySelectorAll('.jovem-word')] : [];
+  if (!wrapper || !bar || words.length < 2) return;
+
+  const mult = getSpeedMultiplier();
+  const startDelay = Math.round(680 * mult);
+  const beatMs = Math.round(560 * mult);
+  const padX = 7;
+
+  const moveBarToWord = (wordEl) => {
+    if (!wrapper.isConnected || !wordEl.isConnected) return;
+    const wRect = wrapper.getBoundingClientRect();
+    const tRect = wordEl.getBoundingClientRect();
+    const scaleX = wrapper.offsetWidth > 0 && wRect.width > 0 ? wRect.width / wrapper.offsetWidth : 1;
+    const scaleY = wrapper.offsetHeight > 0 && wRect.height > 0 ? wRect.height / wrapper.offsetHeight : 1;
+    const left = (tRect.left - wRect.left) / scaleX - padX;
+    const top = (tRect.top - wRect.top) / scaleY;
+    const width = tRect.width / scaleX + padX * 2;
+    const height = tRect.height / scaleY;
+    bar.style.left = `${left.toFixed(1)}px`;
+    bar.style.top = `${top.toFixed(1)}px`;
+    bar.style.width = `${width.toFixed(1)}px`;
+    bar.style.height = `${height.toFixed(1)}px`;
+    bar.classList.add('is-visible');
+  };
+
+  words.forEach((wordEl, idx) => {
+    const t = setTimeout(() => {
+      words.forEach((w) => w.classList.remove('is-kon'));
+      wordEl.classList.add('is-kon');
+      moveBarToWord(wordEl);
+    }, startDelay + idx * beatMs);
+    jovemKaraokeTimers.push(t);
+  });
+
+  const endTimer = setTimeout(() => {
+    words.forEach((w) => w.classList.remove('is-kon'));
+    bar.classList.remove('is-visible');
+  }, startDelay + words.length * beatMs + Math.round(420 * mult));
+  jovemKaraokeTimers.push(endTimer);
+}
+
 function mountSlide(slide, presetName, display) {
+  clearJovemKaraokeTimers();
   const isBible = slide?.itemType === 'bible' || slide?.itemType === 'verse';
   container.className = getEffectiveStyleClasses(display, presetName, isBible);
   container.replaceChildren(buildSlideDom(slide, presetName, display));
   currentPresetApplied = presetName;
   requestAnimationFrame(() => {
     autoFitSlide();
+    if (!isBible && presetName === 'jovem-karaoke') {
+      startJovemKaraokeHighlight();
+    }
   });
 }
 
@@ -1011,24 +1184,24 @@ function renderState(payload, forceRemount = false) {
   const appearance = slide?.appearance || null;
   const display = appearance
     ? {
-        ...baseDisplay,
-        background: appearance.background || baseDisplay.background,
-        customMedia: appearance.customMedia !== undefined ? appearance.customMedia : baseDisplay.customMedia,
-        preset: appearance.preset || baseDisplay.preset,
-        letterStyle: appearance.letterStyle || baseDisplay.letterStyle,
-        transition: appearance.transition || baseDisplay.transition,
-        accentColor: appearance.accentColor || baseDisplay.accentColor,
-        animationSpeed: appearance.animationSpeed || baseDisplay.animationSpeed,
-        textCase: appearance.textCase || baseDisplay.textCase,
-        textEffect: appearance.textEffect || baseDisplay.textEffect,
-        scrimOpacity: appearance.scrimOpacity !== undefined ? appearance.scrimOpacity : baseDisplay.scrimOpacity,
-        videoPlaybackRate: appearance.videoPlaybackRate !== undefined ? appearance.videoPlaybackRate : baseDisplay.videoPlaybackRate,
-        fontScale: appearance.fontScale || baseDisplay.fontScale,
-        verticalAlign: appearance.verticalAlign || baseDisplay.verticalAlign,
-        safeMarginPct: appearance.safeMarginPct !== undefined ? appearance.safeMarginPct : baseDisplay.safeMarginPct,
-        performanceMode: appearance.performanceMode !== undefined ? appearance.performanceMode : baseDisplay.performanceMode,
-        imageFitMode: appearance.imageFitMode || baseDisplay.imageFitMode
-      }
+      ...baseDisplay,
+      background: appearance.background || baseDisplay.background,
+      customMedia: appearance.customMedia !== undefined ? appearance.customMedia : baseDisplay.customMedia,
+      preset: appearance.preset || baseDisplay.preset,
+      letterStyle: appearance.letterStyle || baseDisplay.letterStyle,
+      transition: appearance.transition || baseDisplay.transition,
+      accentColor: appearance.accentColor || baseDisplay.accentColor,
+      animationSpeed: appearance.animationSpeed || baseDisplay.animationSpeed,
+      textCase: appearance.textCase || baseDisplay.textCase,
+      textEffect: appearance.textEffect || baseDisplay.textEffect,
+      scrimOpacity: appearance.scrimOpacity !== undefined ? appearance.scrimOpacity : baseDisplay.scrimOpacity,
+      videoPlaybackRate: appearance.videoPlaybackRate !== undefined ? appearance.videoPlaybackRate : baseDisplay.videoPlaybackRate,
+      fontScale: appearance.fontScale || baseDisplay.fontScale,
+      verticalAlign: appearance.verticalAlign || baseDisplay.verticalAlign,
+      safeMarginPct: appearance.safeMarginPct !== undefined ? appearance.safeMarginPct : baseDisplay.safeMarginPct,
+      performanceMode: appearance.performanceMode !== undefined ? appearance.performanceMode : baseDisplay.performanceMode,
+      imageFitMode: appearance.imageFitMode || baseDisplay.imageFitMode
+    }
     : baseDisplay;
 
   updateProjectionModeLayers(payload, display);
@@ -1076,6 +1249,7 @@ function renderState(payload, forceRemount = false) {
   const exitDelayMs = Math.round(190 * speedMult);
 
   if (!slide.visible || !slide.parsed?.lines?.length) {
+    clearJovemKaraokeTimers();
     container.classList.add('is-hidden');
     swapTimer = setTimeout(() => {
       container.replaceChildren();
@@ -1085,6 +1259,7 @@ function renderState(payload, forceRemount = false) {
 
   const hadVisibleContent = container.childElementCount > 0 && !container.classList.contains('is-hidden');
   if (hadVisibleContent && !styleChangedOnly) {
+    clearJovemKaraokeTimers();
     container.classList.add('is-exiting');
     swapTimer = setTimeout(() => {
       mountSlide(slide, effectivePreset, display);
@@ -1220,9 +1395,9 @@ window.addEventListener('pagehide', () => {
 
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen?.().catch(() => {});
+    document.documentElement.requestFullscreen?.().catch(() => { });
   } else {
-    document.exitFullscreen?.().catch(() => {});
+    document.exitFullscreen?.().catch(() => { });
   }
 }
 
